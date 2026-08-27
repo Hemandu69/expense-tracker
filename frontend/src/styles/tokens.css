@@ -1,0 +1,68 @@
+:root {
+  /* Surfaces */
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f0e8;
+  --color-border: #e7dfd1;
+  --color-border-strong: #d9cdb8;
+
+  /* Text */
+  --color-text-primary: #1f2a24;
+  --color-text-secondary: #5b6b62;
+  --color-text-tertiary: #8b9a90;
+
+  /* Primary - teal forest */
+  --color-primary-900: #0b3b36;
+  --color-primary-700: #10534c;
+  --color-primary-600: #146b60;
+  --color-primary-500: #1b8377;
+  --color-primary-100: #dceee9;
+  --color-primary-50: #f0f7f5;
+
+  /* Amber - warnings */
+  --color-amber-700: #92600a;
+  --color-amber-600: #b8790f;
+  --color-amber-500: #d68c10;
+  --color-amber-100: #fbeacb;
+  --color-amber-50: #fdf6e7;
+
+  /* Success */
+  --color-success-700: #2c6e49;
+  --color-success-600: #3a8459;
+  --color-success-100: #deeee2;
+  --color-success-50: #f0f8f2;
+
+  /* Error - muted brick */
+  --color-error-700: #a33a2e;
+  --color-error-600: #c1483a;
+  --color-error-100: #f7dfda;
+  --color-error-50: #fcefec;
+
+  /* Focus ring */
+  --color-focus-ring: rgba(27, 131, 119, 0.4);
+
+  /* Category chart palette (order matters, hashed by categoryId) */
+  --chart-cat-1: #146b60;
+  --chart-cat-2: #d68c10;
+  --chart-cat-3: #3a8459;
+  --chart-cat-4: #5a7d9a;
+  --chart-cat-5: #b4623e;
+  --chart-cat-6: #7a5c7e;
+  --chart-cat-7: #1b8377;
+  --chart-cat-8: #92600a;
+  --chart-cat-9: #0b3b36;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgba(31, 42, 36, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 42, 36, 0.08);
+  --shadow-lg: 0 12px 32px rgba(31, 42, 36, 0.12);
+
+  /* Page gutters */
+  --space-page-x-desktop: 32px;
+  --space-page-x-tablet: 20px;
+}
