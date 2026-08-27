@@ -23,9 +23,11 @@ import { TrendLineChart } from '@/components/charts/TrendLineChart'
 import { useAnalyticsTrend, useCategoryMovers, useMonthOverMonth } from '@/hooks/useAnalytics'
 import { useReport } from '@/hooks/useReports'
 import { useFormatters } from '@/hooks/useFormatters'
-import { exportService, type ExportFormat } from '@/services/exportService'
+import { useUiStore } from '@/store/uiStore'
+import { exportService, type ExportFormat, type ExportScope, EXPORT_SCOPE_OPTIONS } from '@/services/exportService'
 import { resolveDashboardRange } from '@/services/dateRanges'
 import { REPORT_TYPE_OPTIONS, type ReportColumn, type ReportType } from '@/services/reportsService'
+import { getErrorMessage } from '@/utils/errors'
 import { cn } from '@/utils/cn'
 
 const PLACEHOLDER_COLUMNS: ReportColumn[] = [
@@ -36,9 +38,9 @@ const PLACEHOLDER_COLUMNS: ReportColumn[] = [
 type ReportsViewTab = 'tables' | 'analytics' | 'export'
 
 const VIEW_TABS = [
-  { value: 'tables', label: 'Detailed statements' },
-  { value: 'analytics', label: 'Trends & analytics' },
-  { value: 'export', label: 'Custom export' },
+  { value: 'tables', label: 'Statements' },
+  { value: 'analytics', label: 'Trends & Analytics' },
+  { value: 'export', label: 'Export' },
 ]
 
 export function ReportsPage() {
@@ -48,14 +50,21 @@ export function ReportsPage() {
   const dateFrom = searchParams.get('from')
   const dateTo = searchParams.get('to')
 
+  const [exportScope, setExportScope] = useState<ExportScope>('all')
   const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null)
   const { formatCurrency } = useFormatters()
+  const pushToast = useUiStore((s) => s.pushToast)
 
   const range = dateFrom && dateTo ? { from: dateFrom, to: dateTo } : resolveDashboardRange('this-month')
-  const { data: report, isLoading: isReportLoading, isError } = useReport(reportType, range)
-  const { data: mom, isLoading: momLoading } = useMonthOverMonth()
-  const { data: movers, isLoading: moversLoading } = useCategoryMovers()
-  const { data: trend, isLoading: trendLoading } = useAnalyticsTrend(6)
+
+  // Conditionally enable queries based on active tab to optimize loading
+  const isStatementsActive = activeTab === 'tables'
+  const isAnalyticsActive = activeTab === 'analytics'
+
+  const { data: report, isLoading: isReportLoading, isError } = useReport(reportType, range, { enabled: isStatementsActive })
+  const { data: mom, isLoading: momLoading } = useMonthOverMonth({ enabled: isAnalyticsActive })
+  const { data: movers, isLoading: moversLoading } = useCategoryMovers({ enabled: isAnalyticsActive })
+  const { data: trend, isLoading: trendLoading } = useAnalyticsTrend(6, { enabled: isAnalyticsActive })
 
   const columns = report?.columns ?? PLACEHOLDER_COLUMNS
   const rows = report?.rows ?? []
@@ -74,14 +83,25 @@ export function ReportsPage() {
     )
   }
 
-  async function handleQuickExport(format: ExportFormat) {
+  async function handleExport(format: ExportFormat, scope: ExportScope = exportScope) {
     try {
       setExportingFormat(format)
       await exportService.exportReport({
-        scope: 'all',
+        scope,
         format,
         dateFrom: dateFrom ?? undefined,
         dateTo: dateTo ?? undefined,
+      })
+      pushToast({
+        variant: 'success',
+        title: 'Export Downloaded',
+        description: `Your ${format.toUpperCase()} report has been generated and downloaded.`,
+      })
+    } catch (err) {
+      pushToast({
+        variant: 'error',
+        title: 'Export Failed',
+        description: getErrorMessage(err),
       })
     } finally {
       setExportingFormat(null)
@@ -100,7 +120,7 @@ export function ReportsPage() {
               size="sm"
               leftIcon={<Table className="size-3.5" />}
               loading={exportingFormat === 'csv'}
-              onClick={() => handleQuickExport('csv')}
+              onClick={() => handleExport('csv', 'all')}
             >
               CSV
             </Button>
@@ -109,7 +129,7 @@ export function ReportsPage() {
               size="sm"
               leftIcon={<FileSpreadsheet className="size-3.5" />}
               loading={exportingFormat === 'excel'}
-              onClick={() => handleQuickExport('excel')}
+              onClick={() => handleExport('excel', 'all')}
             >
               Excel (.xlsx)
             </Button>
@@ -118,9 +138,9 @@ export function ReportsPage() {
               size="sm"
               leftIcon={<FileText className="size-3.5" />}
               loading={exportingFormat === 'pdf'}
-              onClick={() => handleQuickExport('pdf')}
+              onClick={() => handleExport('pdf', 'all')}
             >
-              PDF
+              PDF Statement
             </Button>
           </div>
         }
@@ -277,61 +297,94 @@ export function ReportsPage() {
       )}
 
       {activeTab === 'export' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_380px]">
           <Card>
             <CardHeader>
-              <CardTitle>Download formatted export</CardTitle>
+              <CardTitle>Build an export</CardTitle>
             </CardHeader>
-            <p className="mb-4 text-sm text-text-secondary">
-              Generate structured reports matching your store filters, ready for accounting, records, or tax review.
+            <p className="mb-5 text-sm text-text-secondary">
+              Generate formatted financial statements directly from the server. Filter by scope and date range.
             </p>
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-5">
               <div>
-                <p className="mb-1.5 text-sm font-medium text-text-primary">Date Range</p>
+                <p className="mb-2 text-sm font-medium text-text-primary">What to export</p>
+                <Select
+                  aria-label="Data to export"
+                  className="max-w-xs"
+                  options={EXPORT_SCOPE_OPTIONS}
+                  value={exportScope}
+                  onChange={(e) => setExportScope(e.target.value as ExportScope)}
+                />
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-medium text-text-primary">Date range</p>
+                <p className="mb-2 text-xs text-text-tertiary">Leave blank to export all financial data.</p>
                 <DateRangePicker from={dateFrom} to={dateTo} onChange={({ from, to }) => updateParams({ from, to })} />
               </div>
-              <div className="flex flex-wrap gap-2 pt-2">
-                <Button
-                  leftIcon={<Table className="size-4" />}
-                  loading={exportingFormat === 'csv'}
-                  onClick={() => handleQuickExport('csv')}
-                >
-                  Download CSV
-                </Button>
-                <Button
-                  leftIcon={<FileSpreadsheet className="size-4" />}
-                  loading={exportingFormat === 'excel'}
-                  onClick={() => handleQuickExport('excel')}
-                >
-                  Download Excel (.xlsx)
-                </Button>
-                <Button
-                  leftIcon={<FileText className="size-4" />}
-                  loading={exportingFormat === 'pdf'}
-                  onClick={() => handleQuickExport('pdf')}
-                >
-                  Download PDF Statement
-                </Button>
+
+              <div className="pt-2">
+                <p className="mb-3 text-sm font-medium text-text-primary">Select format & download</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    leftIcon={<Table className="size-4" />}
+                    loading={exportingFormat === 'csv'}
+                    onClick={() => handleExport('csv')}
+                  >
+                    Download CSV
+                  </Button>
+                  <Button
+                    leftIcon={<FileSpreadsheet className="size-4" />}
+                    loading={exportingFormat === 'excel'}
+                    onClick={() => handleExport('excel')}
+                  >
+                    Download Excel (.xlsx)
+                  </Button>
+                  <Button
+                    leftIcon={<FileText className="size-4" />}
+                    loading={exportingFormat === 'pdf'}
+                    onClick={() => handleExport('pdf')}
+                  >
+                    Download PDF Statement
+                  </Button>
+                </div>
               </div>
             </div>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Export Formats</CardTitle>
+              <CardTitle>Export Formats Guide</CardTitle>
             </CardHeader>
-            <div className="flex flex-col gap-3 text-sm text-text-secondary">
-              <div className="rounded-sm border border-border p-3">
-                <p className="font-semibold text-text-primary">CSV (Comma-Separated)</p>
-                <p className="text-xs text-text-tertiary">Lightweight tabular data, opens in Excel, Google Sheets, or any accounting tool.</p>
+            <div className="flex flex-col gap-3 text-sm">
+              <div className="rounded-sm border border-border bg-surface-alt/40 p-3">
+                <div className="flex items-center gap-2 font-semibold text-text-primary">
+                  <Table className="size-4 text-primary-600" />
+                  <span>CSV (Comma-Separated)</span>
+                </div>
+                <p className="mt-1 text-xs text-text-secondary">
+                  Lightweight raw tabular data. Ideal for importing into spreadsheet applications, custom scripts, or accounting software.
+                </p>
               </div>
-              <div className="rounded-sm border border-border p-3">
-                <p className="font-semibold text-text-primary">Excel Workbook (.xlsx)</p>
-                <p className="text-xs text-text-tertiary">Pre-formatted spreadsheet with styled headers, INR currency formats, and automatic totals.</p>
+
+              <div className="rounded-sm border border-border bg-surface-alt/40 p-3">
+                <div className="flex items-center gap-2 font-semibold text-text-primary">
+                  <FileSpreadsheet className="size-4 text-emerald-600" />
+                  <span>Excel Workbook (.xlsx)</span>
+                </div>
+                <p className="mt-1 text-xs text-text-secondary">
+                  Pre-styled workbook with frozen headers, formatted currency cells (INR ₹), and automated revenue, expense, and profit totals.
+                </p>
               </div>
-              <div className="rounded-sm border border-border p-3">
-                <p className="font-semibold text-text-primary">PDF Statement</p>
-                <p className="text-xs text-text-tertiary">Print-ready multi-page statement with financial summary cards and store branding.</p>
+
+              <div className="rounded-sm border border-border bg-surface-alt/40 p-3">
+                <div className="flex items-center gap-2 font-semibold text-text-primary">
+                  <FileText className="size-4 text-rose-600" />
+                  <span>PDF Statement</span>
+                </div>
+                <p className="mt-1 text-xs text-text-secondary">
+                  Print-ready, multi-page financial statement featuring store branding, total summary cards, and clean line-item pagination.
+                </p>
               </div>
             </div>
           </Card>

@@ -7,7 +7,11 @@ import { getErrorMessage } from '@/utils/errors'
 import { queryKeys } from './queryKeys'
 
 export function useCategories() {
-  return useQuery({ queryKey: queryKeys.categories.all, queryFn: () => categoryService.list() })
+  return useQuery({
+    queryKey: queryKeys.categories.all,
+    queryFn: () => categoryService.list(),
+    staleTime: 5 * 60 * 1000, // 5 minutes cache
+  })
 }
 
 export function useCreateCategory() {
@@ -37,7 +41,11 @@ export function useUpdateCategory() {
 }
 
 export function usePaymentMethods() {
-  return useQuery({ queryKey: queryKeys.paymentMethods.all, queryFn: () => paymentMethodService.list() })
+  return useQuery({
+    queryKey: queryKeys.paymentMethods.all,
+    queryFn: () => paymentMethodService.list(),
+    staleTime: 5 * 60 * 1000, // 5 minutes cache
+  })
 }
 
 export function useCreatePaymentMethod() {
