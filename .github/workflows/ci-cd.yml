@@ -53,11 +53,11 @@ jobs:
         with:
           node-version: 20
           cache: 'npm'
-          cache-dependency-path: backend/package.json
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install Backend Dependencies
         working-directory: ./backend
-        run: npm install
+        run: npm ci
 
       - name: Backend Lint
         working-directory: ./backend
@@ -92,7 +92,7 @@ jobs:
       - name: Build Full Stack Application
         run: |
           cd frontend && npm ci && npm run build
-          cd ../backend && npm install && npm run build
+          cd ../backend && npm ci && npm run build
 
       - name: Deployment Notification / Trigger
         run: |
