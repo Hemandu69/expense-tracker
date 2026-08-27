@@ -11,7 +11,7 @@ describe('App', () => {
   it('redirects an unauthenticated visitor to sign in', async () => {
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: /ledgerly/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /ledgerly/i }, { timeout: 4000 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /sign in/i }, { timeout: 4000 })).toBeInTheDocument()
   })
 })

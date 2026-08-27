@@ -15,13 +15,9 @@ const InventoryItemModal = lazy(() => import('@/pages/inventory/InventoryItemMod
 const UserModal = lazy(() => import('@/pages/users/UserModal').then((m) => ({ default: m.UserModal })))
 
 const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ default: m.AccountPage })))
-const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })))
-const BackupPage = lazy(() => import('@/pages/BackupPage').then((m) => ({ default: m.BackupPage })))
 const BudgetsPage = lazy(() => import('@/pages/BudgetsPage').then((m) => ({ default: m.BudgetsPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
-const ExportPage = lazy(() => import('@/pages/ExportPage').then((m) => ({ default: m.ExportPage })))
 const ExpensesPage = lazy(() => import('@/pages/ExpensesPage').then((m) => ({ default: m.ExpensesPage })))
-const InventoryPage = lazy(() => import('@/pages/InventoryPage').then((m) => ({ default: m.InventoryPage })))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 const RecurringPage = lazy(() => import('@/pages/RecurringPage').then((m) => ({ default: m.RecurringPage })))
@@ -29,8 +25,6 @@ const RegisterPage = lazy(() => import('@/pages/RegisterPage').then((m) => ({ de
 const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 const RevenuePage = lazy(() => import('@/pages/RevenuePage').then((m) => ({ default: m.RevenuePage })))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
-const SuppliersPage = lazy(() => import('@/pages/SuppliersPage').then((m) => ({ default: m.SuppliersPage })))
-const UsersPage = lazy(() => import('@/pages/UsersPage').then((m) => ({ default: m.UsersPage })))
 
 interface LocationState {
   backgroundLocation?: Location
@@ -56,15 +50,17 @@ export function AppRoutes() {
               <Route path="revenue" element={<Page><RevenuePage /></Page>} />
               <Route path="recurring" element={<Page><RecurringPage /></Page>} />
               <Route path="budgets" element={<Page><BudgetsPage /></Page>} />
-              <Route path="suppliers" element={<Page><SuppliersPage /></Page>} />
-              <Route path="inventory" element={<Page><InventoryPage /></Page>} />
               <Route path="reports" element={<Page><ReportsPage /></Page>} />
-              <Route path="analytics" element={<Page><AnalyticsPage /></Page>} />
-              <Route path="export" element={<Page><ExportPage /></Page>} />
-              <Route path="users" element={<Page><UsersPage /></Page>} />
               <Route path="account" element={<Page><AccountPage /></Page>} />
               <Route path="settings" element={<Page><SettingsPage /></Page>} />
-              <Route path="backup" element={<Page><BackupPage /></Page>} />
+
+              {/* Seamless redirects for simplified secondary views */}
+              <Route path="analytics" element={<Navigate to="/reports?tab=analytics" replace />} />
+              <Route path="export" element={<Navigate to="/reports?tab=export" replace />} />
+              <Route path="users" element={<Navigate to="/settings?tab=users" replace />} />
+              <Route path="suppliers" element={<Navigate to="/settings?tab=suppliers" replace />} />
+              <Route path="backup" element={<Navigate to="/settings?tab=backup" replace />} />
+              <Route path="inventory" element={<Navigate to="/settings?tab=categories" replace />} />
             </Route>
           </Route>
 

@@ -78,6 +78,32 @@ export const exportService = {
     return newRecord
   },
 
+  async exportReport(input: ExportJobInput): Promise<void> {
+    const formatParam = input.format === 'excel' ? 'xlsx' : input.format
+    const ext = input.format === 'excel' ? 'xlsx' : input.format
+    const filename = `expense-report-${new Date().toISOString().split('T')[0]}.${ext}`
+    const endpoint = `/exports/${formatParam}`
+
+    await apiClient.download(endpoint, {
+      dateFrom: input.dateFrom,
+      dateTo: input.dateTo,
+      categoryId: input.categoryId,
+      paymentMethodId: input.paymentMethodId,
+      supplierId: input.supplierId,
+    }, filename)
+
+    const history = getLocalHistory()
+    const newRecord: ExportRecord = {
+      id: `exp_${Date.now()}`,
+      scope: input.scope,
+      format: input.format,
+      fileName: filename,
+      rowCount: 1,
+      generatedAt: new Date().toISOString(),
+    }
+    saveLocalHistory([newRecord, ...history])
+  },
+
   async getData(scope: ExportScope, dateFrom?: string, dateTo?: string): Promise<any[]> {
     const res = await apiClient.get<any>('/reports', { dateFrom, dateTo })
     if (scope === 'revenue') return res.revenues || []
