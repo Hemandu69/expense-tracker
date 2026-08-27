@@ -43,8 +43,9 @@ export function DataTable<T>({
   const columnCount = columns.length + (rowActions ? 1 : 0)
 
   return (
-    <div className="overflow-x-auto scrollbar-thin">
-      <table className="w-full min-w-[720px] border-collapse text-sm">
+    <div>
+      <div className="overflow-x-auto scrollbar-thin">
+        <table className="w-full min-w-[720px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-border text-left">
             {columns.map((col) => (
@@ -118,7 +119,8 @@ export function DataTable<T>({
             ))
           )}
         </tbody>
-      </table>
+        </table>
+      </div>
     </div>
   )
 }
