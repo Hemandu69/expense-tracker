@@ -7,7 +7,8 @@ export const exportController = {
   async exportCsv(req: Request, res: Response, next: NextFunction) {
     try {
       if (!req.user) throw ApiError.unauthorized()
-      const csvString = await exportService.generateCsv(req.user.storeId, req.query as any)
+      const store = await Store.findById(req.user.storeId)
+      const csvString = await exportService.generateCsv(req.user.storeId, req.query as any, store?.name || 'Retail Store')
       const filename = `expenses-export-${new Date().toISOString().split('T')[0]}.csv`
       res.setHeader('Content-Type', 'text/csv; charset=utf-8')
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)

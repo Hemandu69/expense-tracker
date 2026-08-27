@@ -29,6 +29,19 @@ export interface RecentTransaction {
   amount: number
 }
 
+export interface UnifiedTransaction {
+  id: string
+  date: string
+  kind: 'expense' | 'revenue'
+  typeLabel: 'Expense' | 'Revenue'
+  description: string
+  categoryOrSource: string
+  paymentMethod: string
+  supplier: string
+  amount: number
+  notes: string
+}
+
 export interface FinancialSummary {
   totalExpenses: number
   totalRevenue: number
@@ -43,6 +56,39 @@ export interface FinancialSummary {
   trend: TrendPoint[]
   recentTransactions: RecentTransaction[]
   budgetAlerts: any[]
+}
+
+export interface ReportsDataResult {
+  expenses: Array<{
+    id: string
+    date: string
+    amount: number
+    description: string
+    notes?: string
+    categoryId: string
+    categoryName: string
+    paymentMethodId: string
+    paymentMethodName: string
+    supplierId?: string
+    supplierName: string
+  }>
+  revenues: Array<{
+    id: string
+    date: string
+    amount: number
+    source: string
+    description: string
+    notes?: string
+  }>
+  transactions: UnifiedTransaction[]
+  totalExpenses: number
+  totalRevenue: number
+  profitLoss: number
+  count: number
+  totalTransactions: number
+  categoryBreakdown: BreakdownSlice[]
+  paymentMethodBreakdown: BreakdownSlice[]
+  revenueSourceBreakdown: BreakdownSlice[]
 }
 
 interface AggregateTotalResult {
@@ -266,7 +312,10 @@ export const reportService = {
     }
   },
 
-  async getReportsData(storeId: string, filters: { dateFrom?: string; dateTo?: string; categoryId?: string; paymentMethodId?: string; supplierId?: string }) {
+  async getReportsData(
+    storeId: string,
+    filters: { dateFrom?: string; dateTo?: string; categoryId?: string; paymentMethodId?: string; supplierId?: string; scope?: string }
+  ): Promise<ReportsDataResult> {
     const storeObjectId = new mongoose.Types.ObjectId(storeId)
     const expenseQuery: Record<string, any> = { storeId: storeObjectId }
     const revenueQuery: Record<string, any> = { storeId: storeObjectId }
@@ -288,38 +337,127 @@ export const reportService = {
     if (filters.paymentMethodId) expenseQuery.paymentMethodId = filters.paymentMethodId
     if (filters.supplierId) expenseQuery.supplierId = filters.supplierId
 
-    const [expenses, revenues, categories, paymentMethods, suppliers] = await Promise.all([
-      Expense.find(expenseQuery).sort({ date: -1 }).lean(),
-      Revenue.find(revenueQuery).sort({ date: -1 }).lean(),
+    const [rawExpenses, rawRevenues, categories, paymentMethods, suppliers] = await Promise.all([
+      Expense.find(expenseQuery).sort({ date: -1, createdAt: -1 }).lean(),
+      Revenue.find(revenueQuery).sort({ date: -1, createdAt: -1 }).lean(),
       Category.find({ storeId: storeObjectId }).lean(),
       PaymentMethod.find({ storeId: storeObjectId }).lean(),
       Supplier.find({ storeId: storeObjectId }).lean(),
     ])
 
-    const totalExpenses = expenses.reduce((sum: number, e) => sum + (e.amount || 0), 0)
-    const totalRevenue = revenues.reduce((sum: number, r) => sum + (r.amount || 0), 0)
-    const profitLoss = totalRevenue - totalExpenses
-
     const catMap = new Map<string, string>(categories.map((c) => [c._id.toString(), String(c.name)]))
     const pmMap = new Map<string, string>(paymentMethods.map((p) => [p._id.toString(), String(p.name)]))
     const supMap = new Map<string, string>(suppliers.map((s) => [s._id.toString(), String(s.name)]))
 
+    const expenses = rawExpenses.map((e) => ({
+      id: e._id.toString(),
+      date: e.date,
+      amount: e.amount,
+      description: String(e.description || 'Expense'),
+      notes: e.notes ? String(e.notes) : undefined,
+      categoryId: e.categoryId ? String(e.categoryId) : 'uncategorized',
+      categoryName: catMap.get(String(e.categoryId)) || 'Uncategorized',
+      paymentMethodId: e.paymentMethodId ? String(e.paymentMethodId) : 'other',
+      paymentMethodName: pmMap.get(String(e.paymentMethodId)) || 'Other',
+      supplierId: e.supplierId ? String(e.supplierId) : undefined,
+      supplierName: e.supplierId ? supMap.get(String(e.supplierId)) || '—' : '—',
+    }))
+
+    const revenues = rawRevenues.map((r) => ({
+      id: r._id.toString(),
+      date: r.date,
+      amount: r.amount,
+      source: String(r.source || 'General Sales'),
+      description: String(r.description || 'Revenue'),
+      notes: r.notes ? String(r.notes) : undefined,
+    }))
+
+    const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0)
+    const totalRevenue = revenues.reduce((sum, r) => sum + (r.amount || 0), 0)
+    const profitLoss = totalRevenue - totalExpenses
+
+    // Category Breakdown
+    const catTotals = new Map<string, number>()
+    for (const e of expenses) {
+      catTotals.set(e.categoryName, (catTotals.get(e.categoryName) || 0) + e.amount)
+    }
+    const categoryBreakdown: BreakdownSlice[] = Array.from(catTotals.entries())
+      .map(([label, total]) => ({
+        id: label,
+        label,
+        total,
+        percent: totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0,
+      }))
+      .sort((a, b) => b.total - a.total)
+
+    // Payment Method Breakdown
+    const pmTotals = new Map<string, number>()
+    for (const e of expenses) {
+      pmTotals.set(e.paymentMethodName, (pmTotals.get(e.paymentMethodName) || 0) + e.amount)
+    }
+    const paymentMethodBreakdown: BreakdownSlice[] = Array.from(pmTotals.entries())
+      .map(([label, total]) => ({
+        id: label,
+        label,
+        total,
+        percent: totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0,
+      }))
+      .sort((a, b) => b.total - a.total)
+
+    // Revenue Source Breakdown
+    const revSourceTotals = new Map<string, number>()
+    for (const r of revenues) {
+      revSourceTotals.set(r.source, (revSourceTotals.get(r.source) || 0) + r.amount)
+    }
+    const revenueSourceBreakdown: BreakdownSlice[] = Array.from(revSourceTotals.entries())
+      .map(([label, total]) => ({
+        id: label,
+        label,
+        total,
+        percent: totalRevenue > 0 ? Math.round((total / totalRevenue) * 100) : 0,
+      }))
+      .sort((a, b) => b.total - a.total)
+
+    // Unified Chronological Transactions
+    const transactions: UnifiedTransaction[] = [
+      ...expenses.map((e): UnifiedTransaction => ({
+        id: e.id,
+        date: e.date,
+        kind: 'expense' as const,
+        typeLabel: 'Expense' as const,
+        description: e.description,
+        categoryOrSource: e.categoryName,
+        paymentMethod: e.paymentMethodName,
+        supplier: e.supplierName,
+        amount: e.amount,
+        notes: e.notes || '',
+      })),
+      ...revenues.map((r): UnifiedTransaction => ({
+        id: r.id,
+        date: r.date,
+        kind: 'revenue' as const,
+        typeLabel: 'Revenue' as const,
+        description: r.description,
+        categoryOrSource: r.source,
+        paymentMethod: '—',
+        supplier: '—',
+        amount: r.amount,
+        notes: r.notes || '',
+      })),
+    ].sort((a, b) => b.date.localeCompare(a.date))
+
     return {
-      expenses: expenses.map((e) => ({
-        ...e,
-        id: e._id.toString(),
-        categoryName: catMap.get(e.categoryId) || 'Uncategorized',
-        paymentMethodName: pmMap.get(e.paymentMethodId) || 'Other',
-        supplierName: e.supplierId ? supMap.get(e.supplierId) || '—' : '—',
-      })),
-      revenues: revenues.map((r) => ({
-        ...r,
-        id: r._id.toString(),
-      })),
+      expenses,
+      revenues,
+      transactions,
       totalExpenses,
       totalRevenue,
       profitLoss,
       count: expenses.length,
+      totalTransactions: transactions.length,
+      categoryBreakdown,
+      paymentMethodBreakdown,
+      revenueSourceBreakdown,
     }
   },
 }
