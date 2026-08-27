@@ -18,6 +18,7 @@ const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ defa
 const BudgetsPage = lazy(() => import('@/pages/BudgetsPage').then((m) => ({ default: m.BudgetsPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const ExpensesPage = lazy(() => import('@/pages/ExpensesPage').then((m) => ({ default: m.ExpensesPage })))
+const ExportPage = lazy(() => import('@/pages/ExportPage').then((m) => ({ default: m.ExportPage })))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 const RecurringPage = lazy(() => import('@/pages/RecurringPage').then((m) => ({ default: m.RecurringPage })))
@@ -51,12 +52,12 @@ export function AppRoutes() {
               <Route path="recurring" element={<Page><RecurringPage /></Page>} />
               <Route path="budgets" element={<Page><BudgetsPage /></Page>} />
               <Route path="reports" element={<Page><ReportsPage /></Page>} />
+              <Route path="export" element={<Page><ExportPage /></Page>} />
               <Route path="account" element={<Page><AccountPage /></Page>} />
               <Route path="settings" element={<Page><SettingsPage /></Page>} />
 
-              {/* Seamless redirects for simplified secondary views */}
+              {/* Seamless redirects for secondary views */}
               <Route path="analytics" element={<Navigate to="/reports?tab=analytics" replace />} />
-              <Route path="export" element={<Navigate to="/reports?tab=export" replace />} />
               <Route path="users" element={<Navigate to="/settings?tab=users" replace />} />
               <Route path="suppliers" element={<Navigate to="/settings?tab=suppliers" replace />} />
               <Route path="backup" element={<Navigate to="/settings?tab=backup" replace />} />

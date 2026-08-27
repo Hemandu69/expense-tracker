@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   BarChart3,
+  Download,
   LayoutDashboard,
   Receipt,
   Repeat,
@@ -24,6 +25,7 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: 'Recurring', to: '/recurring', icon: icon(Repeat) },
   { label: 'Budgets', to: '/budgets', icon: icon(Wallet2) },
   { label: 'Reports', to: '/reports', icon: icon(BarChart3) },
+  { label: 'Export', to: '/export', icon: icon(Download) },
 ]
 
 export const SECONDARY_NAV_ITEMS: NavItem[] = [
