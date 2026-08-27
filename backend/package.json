@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:test-data": "tsx src/scripts/seedTestData.ts"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",

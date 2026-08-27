@@ -6,13 +6,14 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { SkeletonText } from '@/components/ui/Skeleton'
 import { useFormatters } from '@/hooks/useFormatters'
+import { useCategories } from '@/hooks/useSettingsData'
 import { BUDGET_HEALTH_BADGE_VARIANT as HEALTH_BADGE, BUDGET_HEALTH_BAR_CLASS as HEALTH_BAR, BUDGET_HEALTH_LABEL as HEALTH_LABEL } from '@/components/budgets/budgetHealth'
-import { mockCategories } from '@/data'
 import type { BudgetWithUsage } from '@/types'
 
 export function BudgetAlertsCard({ budgets, loading }: { budgets: BudgetWithUsage[]; loading: boolean }) {
   const navigate = useNavigate()
   const { formatCurrency } = useFormatters()
+  const { data: categories = [] } = useCategories()
 
   return (
     <Card>
@@ -29,7 +30,7 @@ export function BudgetAlertsCard({ budgets, loading }: { budgets: BudgetWithUsag
       ) : (
         <ul className="space-y-4">
           {budgets.map((b) => {
-            const category = mockCategories.find((c) => c.id === b.categoryId)?.name ?? 'Uncategorized'
+            const category = categories.find((c) => c.id === b.categoryId)?.name ?? 'Uncategorized'
             return (
               <li key={b.id}>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
