@@ -14,12 +14,12 @@ export interface TrendLineChartProps {
 }
 
 const SERIES = [
-  { key: 'revenue', label: 'Revenue', color: 'var(--color-primary-600)' },
-  { key: 'expenses', label: 'Expenses', color: 'var(--color-amber-600)' },
-  { key: 'profit', label: 'Profit', color: 'var(--color-success-600)' },
+  { key: 'revenue', label: 'Money Received', color: 'var(--color-primary-600)' },
+  { key: 'expenses', label: 'Money Spent', color: 'var(--color-amber-600)' },
+  { key: 'profit', label: 'Money Left', color: 'var(--color-success-600)' },
 ] as const
 
-export function TrendLineChart({ data, loading, formatCurrency, height = 300 }: TrendLineChartProps) {
+export function TrendLineChart({ data, loading, formatCurrency, height = 280 }: TrendLineChartProps) {
   const [view, setView] = useState<'chart' | 'table'>('chart')
 
   if (loading) return <ChartLoading height={height} />
@@ -29,10 +29,10 @@ export function TrendLineChart({ data, loading, formatCurrency, height = 300 }: 
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-4 text-xs text-text-secondary">
+        <div className="flex items-center gap-4 text-xs font-medium text-text-secondary">
           {SERIES.map((s) => (
             <span key={s.key} className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full" style={{ backgroundColor: s.color }} />
+              <span className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
               {s.label}
             </span>
           ))}
@@ -50,12 +50,18 @@ export function TrendLineChart({ data, loading, formatCurrency, height = 300 }: 
       {view === 'chart' ? (
         <div style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: 'var(--color-text-tertiary)' }} axisLine={{ stroke: 'var(--color-border)' }} tickLine={false} />
+              <XAxis
+                dataKey="label"
+                minTickGap={28}
+                tick={{ fontSize: 11, fill: 'var(--color-text-tertiary)' }}
+                axisLine={{ stroke: 'var(--color-border)' }}
+                tickLine={false}
+              />
               <YAxis
                 width={64}
-                tick={{ fontSize: 12, fill: 'var(--color-text-tertiary)' }}
+                tick={{ fontSize: 11, fill: 'var(--color-text-tertiary)' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v: number) => formatCurrency(v)}
@@ -65,11 +71,11 @@ export function TrendLineChart({ data, loading, formatCurrency, height = 300 }: 
                   if (!active || !payload?.length) return null
                   return (
                     <ChartTooltipCard>
-                      <p className="mb-1 font-medium text-text-primary">{label}</p>
+                      <p className="mb-1.5 font-semibold text-text-primary">{label}</p>
                       {payload.map((p) => (
-                        <p key={p.dataKey as string} className="flex items-center justify-between gap-4 text-text-secondary">
+                        <p key={p.dataKey as string} className="flex items-center justify-between gap-4 text-xs text-text-secondary">
                           <span>{SERIES.find((s) => s.key === p.dataKey)?.label}</span>
-                          <span className="tabular-nums font-medium text-text-primary">{formatCurrency(Number(p.value))}</span>
+                          <span className="tabular-nums font-bold text-text-primary">{formatCurrency(Number(p.value))}</span>
                         </p>
                       ))}
                     </ChartTooltipCard>
@@ -77,29 +83,37 @@ export function TrendLineChart({ data, loading, formatCurrency, height = 300 }: 
                 }}
               />
               {SERIES.map((s) => (
-                <Line key={s.key} type="monotone" dataKey={s.key} stroke={s.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line
+                  key={s.key}
+                  type="monotone"
+                  dataKey={s.key}
+                  stroke={s.color}
+                  strokeWidth={2.5}
+                  dot={data.length <= 10 ? { r: 3 } : false}
+                  activeDot={{ r: 5 }}
+                />
               ))}
             </LineChart>
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="max-h-[300px] overflow-y-auto scrollbar-thin">
+        <div className="max-h-[280px] overflow-y-auto scrollbar-thin rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-caption uppercase text-text-tertiary">
-                <th className="px-2 py-2">Date</th>
-                <th className="px-2 py-2 text-right">Revenue</th>
-                <th className="px-2 py-2 text-right">Expenses</th>
-                <th className="px-2 py-2 text-right">Profit</th>
+              <tr className="border-b border-border bg-surface-alt text-left text-xs font-semibold uppercase text-text-tertiary">
+                <th className="px-3 py-2.5">Date</th>
+                <th className="px-3 py-2.5 text-right">Received</th>
+                <th className="px-3 py-2.5 text-right">Spent</th>
+                <th className="px-3 py-2.5 text-right">Left</th>
               </tr>
             </thead>
             <tbody>
               {data.map((d) => (
-                <tr key={d.date} className="border-b border-border last:border-0">
-                  <td className="px-2 py-2 text-text-primary">{d.label}</td>
-                  <td className="px-2 py-2 text-right tabular-nums text-text-primary">{formatCurrency(d.revenue)}</td>
-                  <td className="px-2 py-2 text-right tabular-nums text-text-primary">{formatCurrency(d.expenses)}</td>
-                  <td className={cn('px-2 py-2 text-right tabular-nums font-medium', d.profit >= 0 ? 'text-success-700' : 'text-error-700')}>
+                <tr key={d.date} className="border-b border-border last:border-0 hover:bg-surface-alt/40">
+                  <td className="px-3 py-2 text-text-primary">{d.label}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-text-primary">{formatCurrency(d.revenue)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-text-primary">{formatCurrency(d.expenses)}</td>
+                  <td className={cn('px-3 py-2 text-right tabular-nums font-semibold', d.profit >= 0 ? 'text-success-700' : 'text-error-700')}>
                     {formatCurrency(d.profit)}
                   </td>
                 </tr>

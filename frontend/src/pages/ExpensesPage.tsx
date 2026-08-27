@@ -35,6 +35,7 @@ export function ExpensesPage() {
 
   const sorted = useMemo(() => [...(expenses ?? [])].sort((a, b) => b.date.localeCompare(a.date)), [expenses])
   const paged = sorted.slice((page - 1) * pageSize, page * pageSize)
+  const totalSpent = sorted.reduce((sum, e) => sum + e.amount, 0)
 
   const categoryName = (id: string) => categories.find((c) => c.id === id)?.name ?? 'Uncategorized'
   const paymentName = (id: string) => paymentMethods.find((p) => p.id === id)?.name ?? 'Other'
@@ -47,34 +48,34 @@ export function ExpensesPage() {
       header: 'Description',
       render: (e) => (
         <div>
-          <p className="font-medium text-text-primary">{e.description}</p>
+          <p className="font-semibold text-text-primary">{e.description}</p>
           {e.recurringExpenseId && (
-            <Badge variant="info" className="mt-1">
-              Recurring
+            <Badge variant="info" className="mt-0.5">
+              Regular payment
             </Badge>
           )}
         </div>
       ),
     },
-    { key: 'category', header: 'Category', render: (e) => categoryName(e.categoryId) },
-    { key: 'payment', header: 'Payment', render: (e) => paymentName(e.paymentMethodId) },
+    { key: 'category', header: 'Category', render: (e) => <span className="font-medium text-text-secondary">{categoryName(e.categoryId)}</span> },
+    { key: 'payment', header: 'Paid Using', render: (e) => paymentName(e.paymentMethodId) },
     { key: 'supplier', header: 'Supplier', render: (e) => supplierName(e.supplierId) },
     {
       key: 'amount',
-      header: 'Amount',
+      header: 'Amount Spent',
       align: 'right',
-      render: (e) => <span className="tabular-nums font-semibold">{formatCurrency(e.amount)}</span>,
+      render: (e) => <span className="tabular-nums font-bold text-error-700">{formatCurrency(e.amount)}</span>,
     },
   ]
 
   return (
     <div>
       <PageHeader
-        title="Expenses"
-        description="Every rupee your store spends, in one place."
+        title="Money Spent (Expenses)"
+        description={`Total spent: ${formatCurrency(totalSpent)} (${sorted.length} recorded)`}
         actions={
           <Button leftIcon={<PlusCircle className="size-4" />} onClick={() => openOverlay('/expenses/new')}>
-            Add expense
+            Record expense
           </Button>
         }
       />
@@ -129,7 +130,7 @@ export function ExpensesPage() {
                         Clear filters
                       </Button>
                     ) : (
-                      <Button onClick={() => openOverlay('/expenses/new')}>Add expense</Button>
+                      <Button onClick={() => openOverlay('/expenses/new')}>Record expense</Button>
                     )
                   }
                 />

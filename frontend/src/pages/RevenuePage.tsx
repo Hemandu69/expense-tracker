@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Edit3, Eye, PlusCircle, Trash2, Wallet, X } from 'lucide-react'
+import { AlertTriangle, Edit3, Eye, Filter, PlusCircle, Trash2, Wallet, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -26,6 +26,7 @@ export function RevenuePage() {
 
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(PAGE_SIZE)
+  const [showFilters, setShowFilters] = useState(hasActiveFilters)
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
   const sorted = useMemo(() => [...(revenue ?? [])].sort((a, b) => b.date.localeCompare(a.date)), [revenue])
@@ -34,36 +35,60 @@ export function RevenuePage() {
 
   const columns: DataTableColumn<Revenue>[] = [
     { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
-    { key: 'source', header: 'Source', render: (r) => r.source },
-    { key: 'description', header: 'Description', render: (r) => r.description },
-    { key: 'amount', header: 'Amount', align: 'right', render: (r) => <span className="tabular-nums font-semibold text-success-700">{formatCurrency(r.amount)}</span> },
+    { key: 'source', header: 'Source / Channel', render: (r) => <span className="font-semibold text-text-primary">{r.source}</span> },
+    { key: 'description', header: 'Description', render: (r) => <span className="text-text-secondary">{r.description}</span> },
+    { key: 'amount', header: 'Amount Received', align: 'right', render: (r) => <span className="tabular-nums font-bold text-success-700">{formatCurrency(r.amount)}</span> },
   ]
 
   return (
     <div>
       <PageHeader
-        title="Revenue"
-        description={`Total recorded: ${formatCurrency(total)}`}
+        title="Money Received (Income)"
+        description={`Total income recorded: ${formatCurrency(total)} (${sorted.length} records)`}
         actions={
           <Button leftIcon={<PlusCircle className="size-4" />} onClick={() => openOverlay('/revenue/new')}>
-            Add revenue
+            Record income
           </Button>
         }
       />
 
       <Card padding="none">
-        <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:flex-wrap">
-          <SearchInput value={filters.search} onChange={(v) => updateFilters({ search: v })} placeholder="Search source or description…" className="sm:w-64" />
-          <DateRangePicker from={filters.dateFrom} to={filters.dateTo} onChange={({ from, to }) => updateFilters({ dateFrom: from, dateTo: to })} />
-          {hasActiveFilters && (
-            <Button variant="ghost" size="sm" leftIcon={<X className="size-3.5" />} onClick={resetFilters}>
-              Clear filters
-            </Button>
+        <div className="border-b border-border p-3.5 sm:p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <SearchInput
+              value={filters.search}
+              onChange={(v) => updateFilters({ search: v })}
+              placeholder="Search source or description…"
+              className="w-full sm:max-w-md"
+            />
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant={showFilters || hasActiveFilters ? 'primary' : 'secondary'}
+                size="sm"
+                leftIcon={<Filter className="size-3.5" />}
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                Date Filter {Boolean(filters.dateFrom || filters.dateTo) && '(Active)'}
+              </Button>
+
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" leftIcon={<X className="size-3.5" />} onClick={resetFilters}>
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {showFilters && (
+            <div className="mt-3.5 rounded-lg bg-surface-alt/60 p-3.5 border border-border">
+              <DateRangePicker from={filters.dateFrom} to={filters.dateTo} onChange={({ from, to }) => updateFilters({ dateFrom: from, dateTo: to })} />
+            </div>
           )}
         </div>
 
         {isError ? (
-          <EmptyState icon={<AlertTriangle className="size-5" />} title="Couldn't load revenue" description="Something went wrong. Please try again." />
+          <EmptyState icon={<AlertTriangle className="size-5" />} title="Couldn't load income records" description="Something went wrong. Please try again." />
         ) : (
           <>
             <DataTable
@@ -85,13 +110,13 @@ export function RevenuePage() {
               emptyState={
                 <EmptyState
                   icon={<Wallet className="size-5" />}
-                  title={hasActiveFilters ? 'No revenue matches these filters' : 'No revenue recorded yet'}
-                  description={hasActiveFilters ? 'Try widening your date range or clearing a filter.' : 'Record your first sale or income entry.'}
+                  title={hasActiveFilters ? 'No income records match these filters' : 'No income recorded yet'}
+                  description={hasActiveFilters ? 'Try widening your date range or clearing your search.' : 'Record your first sales entry to start tracking cash received.'}
                   action={
                     hasActiveFilters ? (
                       <Button variant="secondary" onClick={resetFilters}>Clear filters</Button>
                     ) : (
-                      <Button onClick={() => openOverlay('/revenue/new')}>Add revenue</Button>
+                      <Button onClick={() => openOverlay('/revenue/new')}>Record income</Button>
                     )
                   }
                 />
@@ -106,10 +131,10 @@ export function RevenuePage() {
         open={Boolean(pendingDeleteId)}
         onClose={() => setPendingDeleteId(null)}
         onConfirm={() => pendingDeleteId && deleteRevenue.mutate(pendingDeleteId, { onSuccess: () => setPendingDeleteId(null) })}
-        title="Delete this revenue record?"
-        description="This will permanently remove the revenue entry. This action cannot be undone."
+        title="Delete this income record?"
+        description="This will permanently remove the income entry. This action cannot be undone."
         variant="destructive"
-        confirmLabel="Delete revenue"
+        confirmLabel="Delete income"
         loading={deleteRevenue.isPending}
       />
     </div>
