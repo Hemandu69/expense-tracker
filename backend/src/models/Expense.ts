@@ -7,7 +7,6 @@ export interface IExpense extends Document {
   amount: number
   categoryId: string
   paymentMethodId: string
-  supplierId?: string
   description: string
   notes?: string
   recurringExpenseId?: string
@@ -25,7 +24,6 @@ const expenseSchema = new Schema<IExpense>(
     amount: { type: Number, required: true, min: 0 },
     categoryId: { type: String, required: true, index: true },
     paymentMethodId: { type: String, required: true, index: true },
-    supplierId: { type: String, index: true },
     description: { type: String, required: true, trim: true },
     notes: { type: String, trim: true },
     recurringExpenseId: { type: String, index: true },

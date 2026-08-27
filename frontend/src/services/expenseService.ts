@@ -6,7 +6,6 @@ export interface ExpenseFilters {
   dateTo?: string
   categoryIds?: string[]
   paymentMethodIds?: string[]
-  supplierIds?: string[]
   amountMin?: number
   amountMax?: number
   search?: string
@@ -39,7 +38,6 @@ export const expenseService = {
       dateTo: filters.dateTo,
       categoryId: filters.categoryIds,
       paymentMethodId: filters.paymentMethodIds,
-      supplierId: filters.supplierIds,
       amountMin: filters.amountMin,
       amountMax: filters.amountMax,
       search: filters.search,

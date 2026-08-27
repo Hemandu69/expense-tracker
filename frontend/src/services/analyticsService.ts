@@ -32,7 +32,6 @@ export interface AnalyticsSummary {
   highestExpenseCategory: { name: string; amount: number } | null
   categoryDistribution: { name: string; amount: number; share: number }[]
   paymentMethodDistribution: { name: string; amount: number; share: number }[]
-  topSuppliers: { name: string; amount: number }[]
   monthlyComparison: AnalyticsTrendMonth[]
   healthScore: number
 }
@@ -74,11 +73,6 @@ export const analyticsService = {
       share: p.percent,
     }))
 
-    const topSuppliers = (summary.supplierBreakdown || []).map((s: any) => ({
-      name: s.label,
-      amount: s.total,
-    }))
-
     let healthScore = 70
     if (profit > 0) healthScore += 15
     if (profitMargin > 20) healthScore += 10
@@ -96,7 +90,6 @@ export const analyticsService = {
       highestExpenseCategory: highestCat,
       categoryDistribution,
       paymentMethodDistribution,
-      topSuppliers,
       monthlyComparison: (summary.trend || []).slice(-12).map((t: any) => ({
         month: t.label,
         revenue: t.revenue,

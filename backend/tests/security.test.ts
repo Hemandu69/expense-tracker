@@ -291,7 +291,6 @@ describe('Production Security & Isolation Suite', () => {
       const maliciousPayload = {
         categories: [{ name: 'Restored Category' }],
         paymentMethods: [{ name: 'Restored Cash' }],
-        suppliers: [],
         inventory: [],
         expenses: [
           {

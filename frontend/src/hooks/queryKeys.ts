@@ -11,11 +11,6 @@ export const queryKeys = {
   },
   categories: { all: ['categories'] as const },
   paymentMethods: { all: ['paymentMethods'] as const },
-  suppliers: {
-    all: ['suppliers'] as const,
-    withSpend: ['suppliers', 'withSpend'] as const,
-    detail: (id: string) => ['suppliers', 'detail', id] as const,
-  },
   budgets: {
     all: ['budgets'] as const,
     withUsage: ['budgets', 'withUsage'] as const,

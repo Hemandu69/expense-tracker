@@ -9,7 +9,6 @@ export interface ExpenseFilterParams {
   dateTo?: string
   categoryId?: string
   paymentMethodId?: string
-  supplierId?: string
   amountMin?: number
   amountMax?: number
   search?: string
@@ -24,7 +23,6 @@ export interface CreateExpenseDTO {
   amount: number
   categoryId: string
   paymentMethodId: string
-  supplierId?: string | null
   description: string
   notes?: string | null
   recurringExpenseId?: string | null
@@ -53,12 +51,6 @@ export const expenseService = {
       const pmIds = filters.paymentMethodId.split(',').map((p) => p.trim()).filter(Boolean)
       if (pmIds.length === 1) query.paymentMethodId = pmIds[0]
       else if (pmIds.length > 1) query.paymentMethodId = { $in: pmIds }
-    }
-
-    if (filters.supplierId) {
-      const supIds = filters.supplierId.split(',').map((s) => s.trim()).filter(Boolean)
-      if (supIds.length === 1) query.supplierId = supIds[0]
-      else if (supIds.length > 1) query.supplierId = { $in: supIds }
     }
 
     if (filters.amountMin !== undefined || filters.amountMax !== undefined) {
@@ -111,7 +103,6 @@ export const expenseService = {
       amount: data.amount,
       categoryId: data.categoryId,
       paymentMethodId: data.paymentMethodId,
-      supplierId: data.supplierId || undefined,
       description: data.description.trim(),
       notes: data.notes?.trim() || undefined,
       recurringExpenseId: data.recurringExpenseId || undefined,
@@ -141,7 +132,6 @@ export const expenseService = {
     if (typeof data.amount === 'number') item.amount = data.amount
     if (data.categoryId) item.categoryId = data.categoryId
     if (data.paymentMethodId) item.paymentMethodId = data.paymentMethodId
-    if (data.supplierId !== undefined) item.supplierId = data.supplierId || undefined
     if (data.description) item.description = data.description.trim()
     if (data.notes !== undefined) item.notes = data.notes?.trim() || undefined
     if (data.recurringExpenseId !== undefined) item.recurringExpenseId = data.recurringExpenseId || undefined

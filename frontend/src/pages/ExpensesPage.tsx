@@ -15,7 +15,6 @@ import { useDeleteExpense, useExpenses } from '@/hooks/useExpenses'
 import { useExpenseFilters } from '@/hooks/useExpenseFilters'
 import { useFormatters } from '@/hooks/useFormatters'
 import { useOpenOverlay } from '@/hooks/useOverlayNavigation'
-import { useSuppliersWithSpend } from '@/hooks/useSuppliers'
 import { PAGE_SIZE } from '@/utils/constants'
 import type { Expense } from '@/types'
 
@@ -24,7 +23,6 @@ export function ExpensesPage() {
   const { data: expenses, isLoading, isError } = useExpenses(serviceFilters)
   const { data: categories = [] } = useCategories()
   const { data: paymentMethods = [] } = usePaymentMethods()
-  const { data: suppliers = [] } = useSuppliersWithSpend()
   const deleteExpense = useDeleteExpense()
   const openOverlay = useOpenOverlay()
   const { formatCurrency, formatDate } = useFormatters()
@@ -39,7 +37,6 @@ export function ExpensesPage() {
 
   const categoryName = (id: string) => categories.find((c) => c.id === id)?.name ?? 'Uncategorized'
   const paymentName = (id: string) => paymentMethods.find((p) => p.id === id)?.name ?? 'Other'
-  const supplierName = (id?: string) => (id ? (suppliers.find((s) => s.id === id)?.name ?? '—') : '—')
 
   const columns: DataTableColumn<Expense>[] = [
     { key: 'date', header: 'Date', sortable: false, render: (e) => formatDate(e.date) },
@@ -59,7 +56,6 @@ export function ExpensesPage() {
     },
     { key: 'category', header: 'Category', render: (e) => <span className="font-medium text-text-secondary">{categoryName(e.categoryId)}</span> },
     { key: 'payment', header: 'Paid Using', render: (e) => paymentName(e.paymentMethodId) },
-    { key: 'supplier', header: 'Supplier', render: (e) => supplierName(e.supplierId) },
     {
       key: 'amount',
       header: 'Amount Spent',
@@ -88,7 +84,6 @@ export function ExpensesPage() {
           hasActiveFilters={hasActiveFilters}
           categories={categories}
           paymentMethods={paymentMethods}
-          suppliers={suppliers}
         />
 
         {isError ? (

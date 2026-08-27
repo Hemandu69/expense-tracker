@@ -7,17 +7,15 @@ import { PaymentMethodsTab } from './settings/PaymentMethodsTab'
 import { PreferencesTab } from './settings/PreferencesTab'
 import { StoreConfigTab } from './settings/StoreConfigTab'
 import { UsersPage } from './UsersPage'
-import { SuppliersPage } from './SuppliersPage'
 import { BackupPage } from './BackupPage'
 
-type SettingsTab = 'categories' | 'payment-methods' | 'store' | 'users' | 'suppliers' | 'backup'
+type SettingsTab = 'categories' | 'payment-methods' | 'store' | 'users' | 'backup'
 
 const TABS = [
   { value: 'categories' as const, label: 'Categories' },
   { value: 'payment-methods' as const, label: 'Payment methods' },
   { value: 'store' as const, label: 'Store & Preferences' },
   { value: 'users' as const, label: 'Users & Staff' },
-  { value: 'suppliers' as const, label: 'Suppliers' },
   { value: 'backup' as const, label: 'Backup & Restore' },
 ]
 
@@ -41,7 +39,6 @@ export function SettingsPage() {
             </div>
           )}
           {tab === 'users' && <UsersPage />}
-          {tab === 'suppliers' && <SuppliersPage />}
           {tab === 'backup' && <BackupPage />}
         </div>
       </Card>

@@ -6,7 +6,6 @@ import { expenseRoutes } from './expenseRoutes.js'
 import { revenueRoutes } from './revenueRoutes.js'
 import { categoryRoutes } from './categoryRoutes.js'
 import { paymentMethodRoutes } from './paymentMethodRoutes.js'
-import { supplierRoutes } from './supplierRoutes.js'
 import { budgetRoutes } from './budgetRoutes.js'
 import { recurringRoutes } from './recurringRoutes.js'
 import { inventoryRoutes } from './inventoryRoutes.js'
@@ -24,7 +23,6 @@ apiRouter.use('/expenses', expenseRoutes)
 apiRouter.use('/revenue', revenueRoutes)
 apiRouter.use('/categories', categoryRoutes)
 apiRouter.use('/payment-methods', paymentMethodRoutes)
-apiRouter.use('/suppliers', supplierRoutes)
 apiRouter.use('/budgets', budgetRoutes)
 apiRouter.use('/recurring-expenses', recurringRoutes)
 apiRouter.use('/inventory', inventoryRoutes)

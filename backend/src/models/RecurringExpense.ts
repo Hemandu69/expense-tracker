@@ -8,7 +8,6 @@ export interface IRecurringExpense extends Document {
   amount: number
   categoryId: string
   paymentMethodId: string
-  supplierId?: string
   description: string
   frequency: RecurringFrequency
   startDate: string // YYYY-MM-DD
@@ -26,7 +25,6 @@ const recurringSchema = new Schema<IRecurringExpense>(
     amount: { type: Number, required: true, min: 0 },
     categoryId: { type: String, required: true },
     paymentMethodId: { type: String, required: true },
-    supplierId: { type: String },
     description: { type: String, required: true, trim: true },
     frequency: { type: String, enum: ['weekly', 'monthly', 'quarterly', 'yearly'], default: 'monthly' },
     startDate: { type: String, required: true },

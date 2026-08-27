@@ -8,7 +8,6 @@ export type ReportType =
   | 'monthly'
   | 'category'
   | 'payment-method'
-  | 'supplier'
   | 'revenue'
   | 'profit-loss'
   | 'budget'
@@ -18,7 +17,6 @@ export const REPORT_TYPE_OPTIONS: { value: ReportType; label: string }[] = [
   { value: 'monthly', label: 'Monthly expenses' },
   { value: 'category', label: 'Category-wise spending' },
   { value: 'payment-method', label: 'Payment-method spending' },
-  { value: 'supplier', label: 'Supplier spending' },
   { value: 'revenue', label: 'Revenue' },
   { value: 'profit-loss', label: 'Profit & loss' },
   { value: 'budget', label: 'Budget performance' },
@@ -136,24 +134,6 @@ export const reportsService = {
           .sort((a, b) => b.total - a.total)
         return {
           columns: [{ key: 'method', label: 'Payment method' }, { key: 'total', label: 'Total spent', align: 'right' }],
-          rows,
-          summaryLabel: 'Total spent',
-          summaryValue: rows.reduce((s, r) => s + (r.total as number), 0),
-        }
-      }
-      case 'supplier': {
-        const totals = new Map<string, number>()
-        for (const e of expenses) {
-          if (e.supplierId) {
-            const label = e.supplierName || 'Unknown supplier'
-            totals.set(label, (totals.get(label) ?? 0) + e.amount)
-          }
-        }
-        const rows = [...totals.entries()]
-          .map(([supplier, total]) => ({ supplier, total }))
-          .sort((a, b) => b.total - a.total)
-        return {
-          columns: [{ key: 'supplier', label: 'Supplier' }, { key: 'total', label: 'Total spent', align: 'right' }],
           rows,
           summaryLabel: 'Total spent',
           summaryValue: rows.reduce((s, r) => s + (r.total as number), 0),

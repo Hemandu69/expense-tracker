@@ -10,7 +10,6 @@ const ExpenseDrawer = lazy(() => import('@/pages/expenses/ExpenseDrawer').then((
 const RevenueDrawer = lazy(() => import('@/pages/revenue/RevenueDrawer').then((m) => ({ default: m.RevenueDrawer })))
 const RecurringDrawer = lazy(() => import('@/pages/recurring/RecurringDrawer').then((m) => ({ default: m.RecurringDrawer })))
 const BudgetModal = lazy(() => import('@/pages/budgets/BudgetModal').then((m) => ({ default: m.BudgetModal })))
-const SupplierModal = lazy(() => import('@/pages/suppliers/SupplierModal').then((m) => ({ default: m.SupplierModal })))
 const InventoryItemModal = lazy(() => import('@/pages/inventory/InventoryItemModal').then((m) => ({ default: m.InventoryItemModal })))
 const UserModal = lazy(() => import('@/pages/users/UserModal').then((m) => ({ default: m.UserModal })))
 
@@ -59,7 +58,6 @@ export function AppRoutes() {
               {/* Seamless redirects for secondary views */}
               <Route path="analytics" element={<Navigate to="/reports?tab=analytics" replace />} />
               <Route path="users" element={<Navigate to="/settings?tab=users" replace />} />
-              <Route path="suppliers" element={<Navigate to="/settings?tab=suppliers" replace />} />
               <Route path="backup" element={<Navigate to="/settings?tab=backup" replace />} />
               <Route path="inventory" element={<Navigate to="/settings?tab=categories" replace />} />
             </Route>
@@ -80,8 +78,6 @@ export function AppRoutes() {
             <Route path="recurring/:id" element={<RecurringDrawer mode="view" />} />
             <Route path="budgets/new" element={<BudgetModal mode="create" />} />
             <Route path="budgets/:id" element={<BudgetModal mode="edit" />} />
-            <Route path="suppliers/new" element={<SupplierModal mode="create" />} />
-            <Route path="suppliers/:id" element={<SupplierModal mode="edit" />} />
             <Route path="inventory/new" element={<InventoryItemModal mode="create" />} />
             <Route path="inventory/:id" element={<InventoryItemModal mode="edit" />} />
             <Route path="users/new" element={<UserModal mode="create" />} />

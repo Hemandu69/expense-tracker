@@ -3,7 +3,6 @@ import { Expense } from '../models/Expense.js'
 import { Revenue } from '../models/Revenue.js'
 import { Category } from '../models/Category.js'
 import { PaymentMethod } from '../models/PaymentMethod.js'
-import { Supplier } from '../models/Supplier.js'
 import { budgetService } from './budgetService.js'
 
 export interface BreakdownSlice {
@@ -37,7 +36,6 @@ export interface UnifiedTransaction {
   description: string
   categoryOrSource: string
   paymentMethod: string
-  supplier: string
   amount: number
   notes: string
 }
@@ -52,7 +50,6 @@ export interface FinancialSummary {
   monthExpenses: number
   categoryBreakdown: BreakdownSlice[]
   paymentMethodBreakdown: BreakdownSlice[]
-  supplierBreakdown: BreakdownSlice[]
   trend: TrendPoint[]
   recentTransactions: RecentTransaction[]
   budgetAlerts: any[]
@@ -69,8 +66,6 @@ export interface ReportsDataResult {
     categoryName: string
     paymentMethodId: string
     paymentMethodName: string
-    supplierId?: string
-    supplierName: string
   }>
   revenues: Array<{
     id: string
@@ -155,7 +150,6 @@ export const reportService = {
       monthExpensesAgg,
       categories,
       paymentMethods,
-      suppliers,
       allPeriodExpensesForHighest,
       recentExpenses,
       recentRevenues,
@@ -173,7 +167,6 @@ export const reportService = {
       ]),
       Category.find({ storeId: storeObjectId }).lean(),
       PaymentMethod.find({ storeId: storeObjectId }).lean(),
-      Supplier.find({ storeId: storeObjectId }).lean(),
       Expense.findOne({ storeId: storeObjectId, date: { $gte: from, $lte: to } }).sort({ amount: -1 }).lean(),
       Expense.find({ storeId: storeObjectId }).sort({ date: -1, createdAt: -1 }).limit(8).lean(),
       Revenue.find({ storeId: storeObjectId }).sort({ date: -1, createdAt: -1 }).limit(8).lean(),
@@ -190,22 +183,16 @@ export const reportService = {
 
     const catMap = new Map<string, string>(categories.map((c) => [c._id.toString(), String(c.name)]))
     const pmMap = new Map<string, string>(paymentMethods.map((p) => [p._id.toString(), String(p.name)]))
-    const supMap = new Map<string, string>(suppliers.map((s) => [s._id.toString(), String(s.name)]))
 
     // Category breakdown
     const catTotals = new Map<string, number>()
     const pmTotals = new Map<string, number>()
-    const supTotals = new Map<string, number>()
 
     for (const e of periodExpenses) {
       const catKey = String(e.categoryId || 'uncategorized')
       const pmKey = String(e.paymentMethodId || 'other')
       catTotals.set(catKey, (catTotals.get(catKey) || 0) + e.amount)
       pmTotals.set(pmKey, (pmTotals.get(pmKey) || 0) + e.amount)
-      if (e.supplierId) {
-        const supKey = String(e.supplierId)
-        supTotals.set(supKey, (supTotals.get(supKey) || 0) + e.amount)
-      }
     }
 
     const categoryBreakdown: BreakdownSlice[] = Array.from(catTotals.entries())
@@ -225,16 +212,6 @@ export const reportService = {
         percent: totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0,
       }))
       .sort((a: BreakdownSlice, b: BreakdownSlice) => b.total - a.total)
-
-    const supplierBreakdown: BreakdownSlice[] = Array.from(supTotals.entries())
-      .map(([id, total]): BreakdownSlice => ({
-        id,
-        label: String(supMap.get(id) || 'Unknown Supplier'),
-        total,
-        percent: totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0,
-      }))
-      .sort((a: BreakdownSlice, b: BreakdownSlice) => b.total - a.total)
-      .slice(0, 5)
 
     // Daily Trend points
     const trendMap = new Map<string, { revenue: number; expenses: number }>()
@@ -305,7 +282,6 @@ export const reportService = {
       monthExpenses,
       categoryBreakdown,
       paymentMethodBreakdown,
-      supplierBreakdown,
       trend,
       recentTransactions,
       budgetAlerts,
@@ -314,7 +290,7 @@ export const reportService = {
 
   async getReportsData(
     storeId: string,
-    filters: { dateFrom?: string; dateTo?: string; categoryId?: string; paymentMethodId?: string; supplierId?: string; scope?: string }
+    filters: { dateFrom?: string; dateTo?: string; categoryId?: string; paymentMethodId?: string; scope?: string }
   ): Promise<ReportsDataResult> {
     const storeObjectId = new mongoose.Types.ObjectId(storeId)
     const expenseQuery: Record<string, any> = { storeId: storeObjectId }
@@ -335,19 +311,16 @@ export const reportService = {
 
     if (filters.categoryId) expenseQuery.categoryId = filters.categoryId
     if (filters.paymentMethodId) expenseQuery.paymentMethodId = filters.paymentMethodId
-    if (filters.supplierId) expenseQuery.supplierId = filters.supplierId
 
-    const [rawExpenses, rawRevenues, categories, paymentMethods, suppliers] = await Promise.all([
+    const [rawExpenses, rawRevenues, categories, paymentMethods] = await Promise.all([
       Expense.find(expenseQuery).sort({ date: -1, createdAt: -1 }).lean(),
       Revenue.find(revenueQuery).sort({ date: -1, createdAt: -1 }).lean(),
       Category.find({ storeId: storeObjectId }).lean(),
       PaymentMethod.find({ storeId: storeObjectId }).lean(),
-      Supplier.find({ storeId: storeObjectId }).lean(),
     ])
 
     const catMap = new Map<string, string>(categories.map((c) => [c._id.toString(), String(c.name)]))
     const pmMap = new Map<string, string>(paymentMethods.map((p) => [p._id.toString(), String(p.name)]))
-    const supMap = new Map<string, string>(suppliers.map((s) => [s._id.toString(), String(s.name)]))
 
     const expenses = rawExpenses.map((e) => ({
       id: e._id.toString(),
@@ -359,8 +332,6 @@ export const reportService = {
       categoryName: catMap.get(String(e.categoryId)) || 'Uncategorized',
       paymentMethodId: e.paymentMethodId ? String(e.paymentMethodId) : 'other',
       paymentMethodName: pmMap.get(String(e.paymentMethodId)) || 'Other',
-      supplierId: e.supplierId ? String(e.supplierId) : undefined,
-      supplierName: e.supplierId ? supMap.get(String(e.supplierId)) || '—' : '—',
     }))
 
     const revenues = rawRevenues.map((r) => ({
@@ -428,7 +399,6 @@ export const reportService = {
         description: e.description,
         categoryOrSource: e.categoryName,
         paymentMethod: e.paymentMethodName,
-        supplier: e.supplierName,
         amount: e.amount,
         notes: e.notes || '',
       })),
@@ -440,7 +410,6 @@ export const reportService = {
         description: r.description,
         categoryOrSource: r.source,
         paymentMethod: '—',
-        supplier: '—',
         amount: r.amount,
         notes: r.notes || '',
       })),

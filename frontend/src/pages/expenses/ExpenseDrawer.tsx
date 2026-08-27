@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Edit3, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Combobox } from '@/components/ui/Combobox'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Drawer } from '@/components/ui/Drawer'
@@ -18,7 +17,6 @@ import { useCategories, usePaymentMethods } from '@/hooks/useSettingsData'
 import { useCreateExpense, useDeleteExpense, useExpense, useUpdateExpense } from '@/hooks/useExpenses'
 import { useFormatters } from '@/hooks/useFormatters'
 import { useCloseOverlay } from '@/hooks/useOverlayNavigation'
-import { useSuppliersWithSpend } from '@/hooks/useSuppliers'
 import { type ExpenseFormValues, expenseFormSchema } from '@/utils/validation/expense'
 import { todayIso } from '@/utils/format'
 
@@ -28,7 +26,6 @@ export function ExpenseDrawer({ mode }: { mode: 'create' | 'view' }) {
   const close = useCloseOverlay('/expenses')
   const { data: categories = [] } = useCategories()
   const { data: paymentMethods = [] } = usePaymentMethods()
-  const { data: suppliers = [] } = useSuppliersWithSpend()
   const { data: expense, isLoading } = useExpense(mode === 'view' ? id : undefined)
   const createExpense = useCreateExpense()
   const updateExpense = useUpdateExpense()
@@ -40,13 +37,12 @@ export function ExpenseDrawer({ mode }: { mode: 'create' | 'view' }) {
 
   const {
     register,
-    control,
     handleSubmit,
     reset,
     formState: { errors, isDirty },
   } = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
-    defaultValues: { date: todayIso(), amount: 0, categoryId: '', paymentMethodId: '', supplierId: undefined, description: '', notes: '' },
+    defaultValues: { date: todayIso(), amount: 0, categoryId: '', paymentMethodId: '', description: '', notes: '' },
   })
 
   useEffect(() => {
@@ -56,7 +52,6 @@ export function ExpenseDrawer({ mode }: { mode: 'create' | 'view' }) {
         amount: expense.amount,
         categoryId: expense.categoryId,
         paymentMethodId: expense.paymentMethodId,
-        supplierId: expense.supplierId,
         description: expense.description,
         notes: expense.notes ?? '',
       })
@@ -64,7 +59,7 @@ export function ExpenseDrawer({ mode }: { mode: 'create' | 'view' }) {
   }, [expense, reset])
 
   function onSubmit(values: ExpenseFormValues) {
-    const dto = { ...values, notes: values.notes || undefined, supplierId: values.supplierId || undefined }
+    const dto = { ...values, notes: values.notes || undefined }
     if (mode === 'create') {
       createExpense.mutate(dto, { onSuccess: close })
     } else if (id) {
@@ -143,25 +138,6 @@ export function ExpenseDrawer({ mode }: { mode: 'create' | 'view' }) {
                 )}
               </FormField>
             </div>
-            <FormField label="Supplier" error={errors.supplierId?.message} optionalLabel>
-              {(f) => (
-                <Controller
-                  name="supplierId"
-                  control={control}
-                  render={({ field }) => (
-                    <Combobox
-                      id={f.id}
-                      aria-describedby={f['aria-describedby']}
-                      invalid={Boolean(f['aria-invalid'])}
-                      options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder="Search suppliers…"
-                    />
-                  )}
-                />
-              )}
-            </FormField>
             <FormField label="Description" error={errors.description?.message} required>
               {(f) => <Input {...f} placeholder="e.g. Grocery restock" {...register('description')} />}
             </FormField>
@@ -181,7 +157,6 @@ export function ExpenseDrawer({ mode }: { mode: 'create' | 'view' }) {
               <DetailRow label="Date" value={formatDate(expense.date)} />
               <DetailRow label="Category" value={categories.find((c) => c.id === expense.categoryId)?.name ?? '—'} />
               <DetailRow label="Payment method" value={paymentMethods.find((p) => p.id === expense.paymentMethodId)?.name ?? '—'} />
-              <DetailRow label="Supplier" value={suppliers.find((s) => s.id === expense.supplierId)?.name ?? '—'} />
             </div>
             <DetailRow label="Description" value={expense.description} />
             {expense.notes && <DetailRow label="Notes" value={expense.notes} />}

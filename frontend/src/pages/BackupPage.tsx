@@ -53,7 +53,7 @@ export function BackupPage() {
             <CardTitle>Create a backup</CardTitle>
           </CardHeader>
           <p className="mb-4 text-sm text-text-secondary">
-            Downloads a full snapshot of your expenses, revenue, budgets, suppliers and settings as a JSON file.
+            Downloads a full snapshot of your expenses, revenue, budgets and settings as a JSON file.
           </p>
           <Button leftIcon={<DatabaseBackup className="size-4" />} loading={createBackup.isPending} onClick={() => createBackup.mutate()}>
             Create backup

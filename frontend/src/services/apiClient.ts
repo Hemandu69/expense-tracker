@@ -1,7 +1,14 @@
 import { useAuthStore } from '@/store/authStore'
 import type { ApiError } from '@/types'
 
-const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1'
+// Strip any trailing slash(es) so a `VITE_API_URL` set with (or without) one always
+// joins cleanly with endpoints below — e.g. both "https://api.example.com/api/v1" and
+// "https://api.example.com/api/v1/" produce the same requests, never a double slash.
+export function normalizeBaseUrl(url: string): string {
+  return url.replace(/\/+$/, '')
+}
+
+const BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL || '/api/v1')
 
 export class CustomApiError extends Error implements ApiError {
   code?: string

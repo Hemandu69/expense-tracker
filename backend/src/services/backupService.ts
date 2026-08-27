@@ -2,7 +2,6 @@ import mongoose from 'mongoose'
 import { Store } from '../models/Store.js'
 import { Category } from '../models/Category.js'
 import { PaymentMethod } from '../models/PaymentMethod.js'
-import { Supplier } from '../models/Supplier.js'
 import { InventoryItem } from '../models/InventoryItem.js'
 import { Expense } from '../models/Expense.js'
 import { Revenue } from '../models/Revenue.js'
@@ -16,7 +15,6 @@ export interface BackupDataPayload {
   store: any
   categories: any[]
   paymentMethods: any[]
-  suppliers: any[]
   inventory: any[]
   expenses: any[]
   revenue: any[]
@@ -28,11 +26,10 @@ export const backupService = {
   async exportBackup(storeId: string): Promise<BackupDataPayload> {
     const storeObjectId = new mongoose.Types.ObjectId(storeId)
 
-    const [store, categories, paymentMethods, suppliers, inventory, expenses, revenue, budgets, recurringExpenses] = await Promise.all([
+    const [store, categories, paymentMethods, inventory, expenses, revenue, budgets, recurringExpenses] = await Promise.all([
       Store.findById(storeObjectId),
       Category.find({ storeId: storeObjectId }),
       PaymentMethod.find({ storeId: storeObjectId }),
-      Supplier.find({ storeId: storeObjectId }),
       InventoryItem.find({ storeId: storeObjectId }),
       Expense.find({ storeId: storeObjectId }),
       Revenue.find({ storeId: storeObjectId }),
@@ -48,7 +45,6 @@ export const backupService = {
       store: store.toJSON(),
       categories: categories.map((c) => c.toJSON()),
       paymentMethods: paymentMethods.map((p) => p.toJSON()),
-      suppliers: suppliers.map((s) => s.toJSON()),
       inventory: inventory.map((i) => i.toJSON()),
       expenses: expenses.map((e) => e.toJSON()),
       revenue: revenue.map((r) => r.toJSON()),
@@ -72,7 +68,6 @@ export const backupService = {
         await Promise.all([
           Category.deleteMany({ storeId: storeObjectId }, { session }),
           PaymentMethod.deleteMany({ storeId: storeObjectId }, { session }),
-          Supplier.deleteMany({ storeId: storeObjectId }, { session }),
           InventoryItem.deleteMany({ storeId: storeObjectId }, { session }),
           Expense.deleteMany({ storeId: storeObjectId }, { session }),
           Revenue.deleteMany({ storeId: storeObjectId }, { session }),
@@ -83,7 +78,6 @@ export const backupService = {
         // Mapping from old IDs to new ObjectIds
         const categoryMap = new Map<string, string>()
         const paymentMap = new Map<string, string>()
-        const supplierMap = new Map<string, string>()
 
         if (data.categories?.length) {
           const inserted = await Category.insertMany(
@@ -115,23 +109,6 @@ export const backupService = {
           })
         }
 
-        if (data.suppliers?.length) {
-          const inserted = await Supplier.insertMany(
-            data.suppliers.map((s) => ({
-              storeId: storeObjectId,
-              name: s.name,
-              contactName: s.contactName,
-              phone: s.phone,
-              email: s.email,
-              isActive: s.isActive ?? true,
-            })),
-            { session }
-          )
-          data.suppliers.forEach((s, idx) => {
-            if (s.id && inserted[idx]) supplierMap.set(s.id, inserted[idx]._id.toString())
-          })
-        }
-
         if (data.inventory?.length) {
           await InventoryItem.insertMany(
             data.inventory.map((i) => ({
@@ -156,7 +133,6 @@ export const backupService = {
               amount: e.amount,
               categoryId: categoryMap.get(e.categoryId) || e.categoryId,
               paymentMethodId: paymentMap.get(e.paymentMethodId) || e.paymentMethodId,
-              supplierId: e.supplierId ? supplierMap.get(e.supplierId) || e.supplierId : undefined,
               description: e.description,
               notes: e.notes,
             })),
@@ -200,7 +176,6 @@ export const backupService = {
               amount: re.amount,
               categoryId: categoryMap.get(re.categoryId) || re.categoryId,
               paymentMethodId: paymentMap.get(re.paymentMethodId) || re.paymentMethodId,
-              supplierId: re.supplierId ? supplierMap.get(re.supplierId) || re.supplierId : undefined,
               description: re.description,
               frequency: re.frequency || 'monthly',
               startDate: re.startDate,

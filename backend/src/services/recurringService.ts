@@ -38,14 +38,13 @@ export const recurringService = {
     return item.toJSON()
   },
 
-  async create(storeId: string, userId: string, data: { amount: number; categoryId: string; paymentMethodId: string; supplierId?: string | null; description: string; frequency: RecurringFrequency; startDate: string; endDate?: string | null }) {
+  async create(storeId: string, userId: string, data: { amount: number; categoryId: string; paymentMethodId: string; description: string; frequency: RecurringFrequency; startDate: string; endDate?: string | null }) {
     const item = await RecurringExpense.create({
       storeId: new mongoose.Types.ObjectId(storeId),
       createdBy: new mongoose.Types.ObjectId(userId),
       amount: data.amount,
       categoryId: data.categoryId,
       paymentMethodId: data.paymentMethodId,
-      supplierId: data.supplierId || undefined,
       description: data.description.trim(),
       frequency: data.frequency,
       startDate: data.startDate,
@@ -59,14 +58,13 @@ export const recurringService = {
     return item.toJSON()
   },
 
-  async update(storeId: string, id: string, data: Partial<{ amount: number; categoryId: string; paymentMethodId: string; supplierId?: string | null; description: string; frequency: RecurringFrequency; startDate: string; endDate?: string | null; isActive: boolean }>) {
+  async update(storeId: string, id: string, data: Partial<{ amount: number; categoryId: string; paymentMethodId: string; description: string; frequency: RecurringFrequency; startDate: string; endDate?: string | null; isActive: boolean }>) {
     const item = await RecurringExpense.findOne({ _id: id, storeId: new mongoose.Types.ObjectId(storeId) })
     if (!item) throw ApiError.notFound('Recurring expense not found.')
 
     if (typeof data.amount === 'number') item.amount = data.amount
     if (data.categoryId) item.categoryId = data.categoryId
     if (data.paymentMethodId) item.paymentMethodId = data.paymentMethodId
-    if (data.supplierId !== undefined) item.supplierId = data.supplierId || undefined
     if (data.description) item.description = data.description.trim()
     if (data.frequency) item.frequency = data.frequency
     if (data.startDate) item.startDate = data.startDate
@@ -110,7 +108,6 @@ export const recurringService = {
           amount: recurring.amount,
           categoryId: recurring.categoryId,
           paymentMethodId: recurring.paymentMethodId,
-          supplierId: recurring.supplierId,
           description: recurring.description,
           recurringExpenseId: recurring._id.toString(),
         })

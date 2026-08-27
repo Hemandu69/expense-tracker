@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/Input'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { MultiSelectFilter } from '@/components/shared/MultiSelectFilter'
 import type { ExpenseFilterState } from '@/hooks/useExpenseFilters'
-import type { Category, PaymentMethod, Supplier } from '@/types'
+import type { Category, PaymentMethod } from '@/types'
 
 export interface ExpenseFilterBarProps {
   filters: ExpenseFilterState
@@ -15,16 +15,14 @@ export interface ExpenseFilterBarProps {
   hasActiveFilters: boolean
   categories: Category[]
   paymentMethods: PaymentMethod[]
-  suppliers: Supplier[]
 }
 
-export function ExpenseFilterBar({ filters, onChange, onReset, hasActiveFilters, categories, paymentMethods, suppliers }: ExpenseFilterBarProps) {
+export function ExpenseFilterBar({ filters, onChange, onReset, hasActiveFilters, categories, paymentMethods }: ExpenseFilterBarProps) {
   const [showFilters, setShowFilters] = useState(hasActiveFilters)
 
   const activeCount = [
     filters.categoryIds.length > 0,
     filters.paymentMethodIds.length > 0,
-    filters.supplierIds.length > 0,
     Boolean(filters.dateFrom || filters.dateTo),
     Boolean(filters.amountMin || filters.amountMax),
   ].filter(Boolean).length
@@ -77,14 +75,6 @@ export function ExpenseFilterBar({ filters, onChange, onReset, hasActiveFilters,
             options={paymentMethods.map((p) => ({ value: p.id, label: p.name }))}
             selected={filters.paymentMethodIds}
             onChange={(v) => onChange({ paymentMethodIds: v })}
-          />
-
-          <MultiSelectFilter
-            label="Supplier"
-            className="sm:w-40"
-            options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
-            selected={filters.supplierIds}
-            onChange={(v) => onChange({ supplierIds: v })}
           />
 
           <div className="flex items-center gap-2">

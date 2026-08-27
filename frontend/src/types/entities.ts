@@ -12,23 +12,12 @@ export interface PaymentMethod {
   createdAt: string
 }
 
-export interface Supplier {
-  id: string
-  name: string
-  contactName?: string
-  phone?: string
-  email?: string
-  isActive: boolean
-  createdAt: string
-}
-
 export interface Expense {
   id: string
   date: string
   amount: number
   categoryId: string
   paymentMethodId: string
-  supplierId?: string
   description: string
   notes?: string
   recurringExpenseId?: string
@@ -54,7 +43,6 @@ export interface RecurringExpense {
   amount: number
   categoryId: string
   paymentMethodId: string
-  supplierId?: string
   description: string
   frequency: RecurringFrequency
   startDate: string

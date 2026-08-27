@@ -7,13 +7,12 @@ export interface ExpenseFilterState {
   dateTo: string | null
   categoryIds: string[]
   paymentMethodIds: string[]
-  supplierIds: string[]
   amountMin: string
   amountMax: string
   search: string
 }
 
-const LIST_KEYS = { categoryIds: 'categories', paymentMethodIds: 'payment', supplierIds: 'suppliers' } as const
+const LIST_KEYS = { categoryIds: 'categories', paymentMethodIds: 'payment' } as const
 
 export function useExpenseFilters() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -24,7 +23,6 @@ export function useExpenseFilters() {
       dateTo: searchParams.get('to'),
       categoryIds: searchParams.get(LIST_KEYS.categoryIds)?.split(',').filter(Boolean) ?? [],
       paymentMethodIds: searchParams.get(LIST_KEYS.paymentMethodIds)?.split(',').filter(Boolean) ?? [],
-      supplierIds: searchParams.get(LIST_KEYS.supplierIds)?.split(',').filter(Boolean) ?? [],
       amountMin: searchParams.get('min') ?? '',
       amountMax: searchParams.get('max') ?? '',
       search: searchParams.get('q') ?? '',
@@ -43,7 +41,6 @@ export function useExpenseFilters() {
           setOrDelete(next, 'to', merged.dateTo)
           setOrDelete(next, LIST_KEYS.categoryIds, merged.categoryIds.length ? merged.categoryIds.join(',') : null)
           setOrDelete(next, LIST_KEYS.paymentMethodIds, merged.paymentMethodIds.length ? merged.paymentMethodIds.join(',') : null)
-          setOrDelete(next, LIST_KEYS.supplierIds, merged.supplierIds.length ? merged.supplierIds.join(',') : null)
           setOrDelete(next, 'min', merged.amountMin || null)
           setOrDelete(next, 'max', merged.amountMax || null)
           setOrDelete(next, 'q', merged.search || null)
@@ -59,7 +56,7 @@ export function useExpenseFilters() {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
-        ;['from', 'to', LIST_KEYS.categoryIds, LIST_KEYS.paymentMethodIds, LIST_KEYS.supplierIds, 'min', 'max', 'q', 'page'].forEach((key) =>
+        ;['from', 'to', LIST_KEYS.categoryIds, LIST_KEYS.paymentMethodIds, 'min', 'max', 'q', 'page'].forEach((key) =>
           next.delete(key),
         )
         return next
@@ -73,7 +70,6 @@ export function useExpenseFilters() {
     Boolean(filters.dateTo) ||
     filters.categoryIds.length > 0 ||
     filters.paymentMethodIds.length > 0 ||
-    filters.supplierIds.length > 0 ||
     Boolean(filters.amountMin) ||
     Boolean(filters.amountMax) ||
     Boolean(filters.search)
@@ -84,7 +80,6 @@ export function useExpenseFilters() {
       dateTo: filters.dateTo ?? undefined,
       categoryIds: filters.categoryIds.length ? filters.categoryIds : undefined,
       paymentMethodIds: filters.paymentMethodIds.length ? filters.paymentMethodIds : undefined,
-      supplierIds: filters.supplierIds.length ? filters.supplierIds : undefined,
       amountMin: filters.amountMin ? Number(filters.amountMin) : undefined,
       amountMax: filters.amountMax ? Number(filters.amountMax) : undefined,
       search: filters.search || undefined,

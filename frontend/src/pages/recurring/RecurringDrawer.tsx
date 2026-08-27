@@ -1,9 +1,8 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
-import { Combobox } from '@/components/ui/Combobox'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Drawer } from '@/components/ui/Drawer'
 import { FormField } from '@/components/ui/FormField'
@@ -15,7 +14,6 @@ import { useCategories, usePaymentMethods } from '@/hooks/useSettingsData'
 import { useCreateRecurring, useRecurringItem, useUpdateRecurring } from '@/hooks/useRecurring'
 import { useFormatters } from '@/hooks/useFormatters'
 import { useCloseOverlay } from '@/hooks/useOverlayNavigation'
-import { useSuppliersWithSpend } from '@/hooks/useSuppliers'
 import { RECURRING_FREQUENCY_LABELS } from '@/utils/constants'
 import { todayIso } from '@/utils/format'
 import { type RecurringFormValues, recurringFormSchema } from '@/utils/validation/recurring'
@@ -25,7 +23,6 @@ export function RecurringDrawer({ mode }: { mode: 'create' | 'view' }) {
   const close = useCloseOverlay('/recurring')
   const { data: categories = [] } = useCategories()
   const { data: paymentMethods = [] } = usePaymentMethods()
-  const { data: suppliers = [] } = useSuppliersWithSpend()
   const { data: recurring, isLoading } = useRecurringItem(mode === 'view' ? id : undefined)
   const createRecurring = useCreateRecurring()
   const updateRecurring = useUpdateRecurring()
@@ -33,7 +30,6 @@ export function RecurringDrawer({ mode }: { mode: 'create' | 'view' }) {
 
   const {
     register,
-    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -43,7 +39,6 @@ export function RecurringDrawer({ mode }: { mode: 'create' | 'view' }) {
       amount: 0,
       categoryId: '',
       paymentMethodId: '',
-      supplierId: undefined,
       description: '',
       frequency: 'monthly',
       startDate: todayIso(),
@@ -58,7 +53,6 @@ export function RecurringDrawer({ mode }: { mode: 'create' | 'view' }) {
         amount: recurring.amount,
         categoryId: recurring.categoryId,
         paymentMethodId: recurring.paymentMethodId,
-        supplierId: recurring.supplierId,
         description: recurring.description,
         frequency: recurring.frequency,
         startDate: recurring.startDate,
@@ -69,7 +63,7 @@ export function RecurringDrawer({ mode }: { mode: 'create' | 'view' }) {
   }, [recurring, reset])
 
   function onSubmit(values: RecurringFormValues) {
-    const dto = { ...values, endDate: values.endDate || undefined, supplierId: values.supplierId || undefined }
+    const dto = { ...values, endDate: values.endDate || undefined }
     if (mode === 'create') {
       createRecurring.mutate(dto, { onSuccess: close })
     } else if (id) {
@@ -119,25 +113,6 @@ export function RecurringDrawer({ mode }: { mode: 'create' | 'view' }) {
               )}
             </FormField>
           </div>
-          <FormField label="Supplier" error={errors.supplierId?.message} optionalLabel>
-            {(f) => (
-              <Controller
-                name="supplierId"
-                control={control}
-                render={({ field }) => (
-                  <Combobox
-                    id={f.id}
-                    aria-describedby={f['aria-describedby']}
-                    invalid={Boolean(f['aria-invalid'])}
-                    options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder="Search suppliers…"
-                  />
-                )}
-              />
-            )}
-          </FormField>
           <FormField label="Description" error={errors.description?.message} required>
             {(f) => <Input {...f} placeholder="e.g. Shop rent" {...register('description')} />}
           </FormField>

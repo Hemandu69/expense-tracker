@@ -58,7 +58,7 @@ export const exportService = {
 
     // 5. Unified Transaction Ledger
     lines.push('"TRANSACTION DETAILS"')
-    lines.push('"Date","Type","Description","Category / Source","Payment Method","Supplier","Amount (INR)","Notes"')
+    lines.push('"Date","Type","Description","Category / Source","Payment Method","Amount (INR)","Notes"')
     for (const t of data.transactions) {
       lines.push(
         [
@@ -67,7 +67,6 @@ export const exportService = {
           sanitizeCsvCell(t.description),
           sanitizeCsvCell(t.categoryOrSource),
           sanitizeCsvCell(t.paymentMethod),
-          sanitizeCsvCell(t.supplier),
           t.amount.toFixed(2),
           sanitizeCsvCell(t.notes || ''),
         ].join(',')
@@ -213,7 +212,7 @@ export const exportService = {
       views: [{ state: 'frozen', ySplit: 4, showGridLines: true }],
     })
 
-    wsAll.mergeCells('A1:H1')
+    wsAll.mergeCells('A1:G1')
     wsAll.getCell('A1').value = `${storeName} — Unified Transactions Ledger`
     wsAll.getCell('A1').font = { size: 14, bold: true, color: { argb: 'FFFFFFFF' } }
     wsAll.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: primaryColor } }
@@ -226,7 +225,7 @@ export const exportService = {
     wsAll.getRow(2).height = 18
 
     const allHeader = wsAll.getRow(4)
-    allHeader.values = ['Date', 'Type', 'Description', 'Category / Source', 'Payment Method', 'Supplier', 'Amount (INR)', 'Notes']
+    allHeader.values = ['Date', 'Type', 'Description', 'Category / Source', 'Payment Method', 'Amount (INR)', 'Notes']
     allHeader.font = { bold: true, color: { argb: 'FFFFFFFF' } }
     allHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: darkHeaderColor } }
     allHeader.height = 24
@@ -234,9 +233,9 @@ export const exportService = {
     let rIdx = 5
     for (const t of data.transactions) {
       const row = wsAll.getRow(rIdx)
-      row.values = [t.date, t.typeLabel, t.description, t.categoryOrSource, t.paymentMethod, t.supplier, t.amount, t.notes]
-      row.getCell(7).numFmt = '₹#,##0.00'
-      row.getCell(7).alignment = { horizontal: 'right' }
+      row.values = [t.date, t.typeLabel, t.description, t.categoryOrSource, t.paymentMethod, t.amount, t.notes]
+      row.getCell(6).numFmt = '₹#,##0.00'
+      row.getCell(6).alignment = { horizontal: 'right' }
 
       if (t.kind === 'expense') {
         row.getCell(2).font = { color: { argb: 'FFDC2626' }, bold: true }
@@ -253,23 +252,23 @@ export const exportService = {
     // Summary footer rows
     rIdx++
     const totalExpRow = wsAll.getRow(rIdx)
-    totalExpRow.values = ['Total Expenses', '', '', '', '', '', data.totalExpenses, '']
+    totalExpRow.values = ['Total Expenses', '', '', '', '', data.totalExpenses, '']
     totalExpRow.font = { bold: true }
-    totalExpRow.getCell(7).numFmt = '₹#,##0.00'
+    totalExpRow.getCell(6).numFmt = '₹#,##0.00'
     totalExpRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: summaryFillColor } }
     rIdx++
 
     const totalRevRow = wsAll.getRow(rIdx)
-    totalRevRow.values = ['Total Revenue', '', '', '', '', '', data.totalRevenue, '']
+    totalRevRow.values = ['Total Revenue', '', '', '', '', data.totalRevenue, '']
     totalRevRow.font = { bold: true }
-    totalRevRow.getCell(7).numFmt = '₹#,##0.00'
+    totalRevRow.getCell(6).numFmt = '₹#,##0.00'
     totalRevRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: summaryFillColor } }
     rIdx++
 
     const profitRow = wsAll.getRow(rIdx)
-    profitRow.values = ['Net Profit / Loss', '', '', '', '', '', data.profitLoss, '']
+    profitRow.values = ['Net Profit / Loss', '', '', '', '', data.profitLoss, '']
     profitRow.font = { bold: true, color: { argb: data.profitLoss >= 0 ? 'FF16A34A' : 'FFDC2626' } }
-    profitRow.getCell(7).numFmt = '₹#,##0.00'
+    profitRow.getCell(6).numFmt = '₹#,##0.00'
     profitRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: data.profitLoss >= 0 ? 'FFF0FDF4' : 'FFFEF2F2' } }
 
     wsAll.getColumn(1).width = 14
@@ -277,9 +276,8 @@ export const exportService = {
     wsAll.getColumn(3).width = 32
     wsAll.getColumn(4).width = 24
     wsAll.getColumn(5).width = 18
-    wsAll.getColumn(6).width = 20
-    wsAll.getColumn(7).width = 18
-    wsAll.getColumn(8).width = 30
+    wsAll.getColumn(6).width = 18
+    wsAll.getColumn(7).width = 30
 
     // ==========================================
     // WORKSHEET 3: EXPENSES ONLY
@@ -287,23 +285,23 @@ export const exportService = {
     const wsExp = workbook.addWorksheet('Expenses', {
       views: [{ state: 'frozen', ySplit: 3, showGridLines: true }],
     })
-    wsExp.mergeCells('A1:G1')
+    wsExp.mergeCells('A1:F1')
     wsExp.getCell('A1').value = `${storeName} — Expense Records`
     wsExp.getCell('A1').font = { size: 13, bold: true, color: { argb: 'FFFFFFFF' } }
     wsExp.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: primaryColor } }
     wsExp.getRow(1).height = 26
 
     const expHeader = wsExp.getRow(3)
-    expHeader.values = ['Date', 'Description', 'Category', 'Payment Method', 'Supplier', 'Amount (INR)', 'Notes']
+    expHeader.values = ['Date', 'Description', 'Category', 'Payment Method', 'Amount (INR)', 'Notes']
     expHeader.font = { bold: true, color: { argb: 'FFFFFFFF' } }
     expHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: darkHeaderColor } }
 
     let eIdx = 4
     for (const e of data.expenses) {
       const row = wsExp.getRow(eIdx)
-      row.values = [e.date, e.description, e.categoryName, e.paymentMethodName, e.supplierName, e.amount, e.notes || '']
-      row.getCell(6).numFmt = '₹#,##0.00'
-      row.getCell(6).alignment = { horizontal: 'right' }
+      row.values = [e.date, e.description, e.categoryName, e.paymentMethodName, e.amount, e.notes || '']
+      row.getCell(5).numFmt = '₹#,##0.00'
+      row.getCell(5).alignment = { horizontal: 'right' }
       if (eIdx % 2 === 0) row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: lightZebraColor } }
       eIdx++
     }
@@ -312,9 +310,8 @@ export const exportService = {
     wsExp.getColumn(2).width = 32
     wsExp.getColumn(3).width = 22
     wsExp.getColumn(4).width = 18
-    wsExp.getColumn(5).width = 20
-    wsExp.getColumn(6).width = 18
-    wsExp.getColumn(7).width = 30
+    wsExp.getColumn(5).width = 18
+    wsExp.getColumn(6).width = 30
 
     // ==========================================
     // WORKSHEET 4: REVENUE ONLY

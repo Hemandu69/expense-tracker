@@ -36,7 +36,6 @@ export interface DashboardSummary {
   monthExpenses: number
   categoryBreakdown: BreakdownSlice[]
   paymentMethodBreakdown: BreakdownSlice[]
-  supplierBreakdown: BreakdownSlice[]
   trend: TrendPoint[]
   recentTransactions: RecentTransaction[]
   budgetAlerts: BudgetWithUsage[]

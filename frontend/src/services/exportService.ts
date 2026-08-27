@@ -30,7 +30,6 @@ export interface ExportJobInput {
   dateTo?: string
   categoryId?: string
   paymentMethodId?: string
-  supplierId?: string
 }
 
 const LOCAL_HISTORY_KEY = 'expense_tracker_export_history'
@@ -89,7 +88,6 @@ export const exportService = {
       dateTo: input.dateTo,
       categoryId: input.categoryId,
       paymentMethodId: input.paymentMethodId,
-      supplierId: input.supplierId,
     }, filename)
 
     const history = getLocalHistory()
@@ -124,7 +122,6 @@ export const exportService = {
       { key: 'description', label: 'Description' },
       { key: 'categoryName', label: 'Category' },
       { key: 'paymentMethodName', label: 'Payment Method' },
-      { key: 'supplierName', label: 'Supplier' },
       { key: 'amount', label: 'Amount' },
     ]
   },
