@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { Revenue } from '../models/Revenue.js'
 import { ApiError } from '../utils/apiError.js'
+import { escapeRegex } from '../utils/sanitize.js'
 
 export interface RevenueFilterParams {
   dateFrom?: string
@@ -35,7 +36,7 @@ export const revenueService = {
     }
 
     if (filters.source) {
-      query.source = { $regex: new RegExp(filters.source.trim(), 'i') }
+      query.source = { $regex: new RegExp(escapeRegex(filters.source.trim()), 'i') }
     }
 
     if (filters.amountMin !== undefined || filters.amountMax !== undefined) {
@@ -45,12 +46,12 @@ export const revenueService = {
     }
 
     if (filters.search && filters.search.trim()) {
-      const searchRegex = new RegExp(filters.search.trim(), 'i')
+      const searchRegex = new RegExp(escapeRegex(filters.search.trim()), 'i')
       query.$or = [{ description: searchRegex }, { source: searchRegex }, { notes: searchRegex }]
     }
 
     const page = Math.max(1, filters.page || 1)
-    const limit = Math.max(1, Math.min(1000, filters.limit || 50))
+    const limit = Math.max(1, Math.min(500, filters.limit || 50))
     const skip = (page - 1) * limit
 
     const sortField = filters.sortBy || 'date'

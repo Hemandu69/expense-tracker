@@ -2,6 +2,7 @@ import mongoose from 'mongoose'
 import { Expense } from '../models/Expense.js'
 import { inventoryService } from './inventoryService.js'
 import { ApiError } from '../utils/apiError.js'
+import { escapeRegex } from '../utils/sanitize.js'
 
 export interface ExpenseFilterParams {
   dateFrom?: string
@@ -67,12 +68,12 @@ export const expenseService = {
     }
 
     if (filters.search && filters.search.trim()) {
-      const searchRegex = new RegExp(filters.search.trim(), 'i')
+      const searchRegex = new RegExp(escapeRegex(filters.search.trim()), 'i')
       query.$or = [{ description: searchRegex }, { notes: searchRegex }]
     }
 
     const page = Math.max(1, filters.page || 1)
-    const limit = Math.max(1, Math.min(1000, filters.limit || 50))
+    const limit = Math.max(1, Math.min(500, filters.limit || 50))
     const skip = (page - 1) * limit
 
     const sortField = filters.sortBy || 'date'
@@ -118,7 +119,6 @@ export const expenseService = {
       inventoryQuantity: data.inventoryQuantity || undefined,
     })
 
-    // If an inventory item was purchased and quantity specified, update inventory stock
     if (data.inventoryItemId && data.inventoryQuantity && data.inventoryQuantity > 0) {
       await inventoryService.adjustStock(storeId, data.inventoryItemId, data.inventoryQuantity)
     }
@@ -130,7 +130,6 @@ export const expenseService = {
     const item = await Expense.findOne({ _id: id, storeId: new mongoose.Types.ObjectId(storeId) })
     if (!item) throw ApiError.notFound('Expense not found.')
 
-    // If inventory quantity changed on this expense
     if (item.inventoryItemId && data.inventoryQuantity !== undefined && data.inventoryQuantity !== item.inventoryQuantity) {
       const diff = (data.inventoryQuantity || 0) - (item.inventoryQuantity || 0)
       if (diff !== 0) {
@@ -157,7 +156,6 @@ export const expenseService = {
     const item = await Expense.findOneAndDelete({ _id: id, storeId: new mongoose.Types.ObjectId(storeId) })
     if (!item) throw ApiError.notFound('Expense not found.')
 
-    // Rollback stock if inventory quantity was added with this expense
     if (item.inventoryItemId && item.inventoryQuantity) {
       await inventoryService.adjustStock(storeId, item.inventoryItemId, -item.inventoryQuantity)
     }

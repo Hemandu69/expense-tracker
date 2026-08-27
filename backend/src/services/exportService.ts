@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs'
 import PDFDocument from 'pdfkit'
 import { reportService } from './reportService.js'
+import { sanitizeCsvCell } from '../utils/sanitize.js'
 
 export const exportService = {
   async generateCsv(storeId: string, filters: Record<string, any>): Promise<string> {
@@ -8,13 +9,13 @@ export const exportService = {
 
     const headers = ['Date', 'Description', 'Category', 'Payment Method', 'Supplier', 'Amount (INR)', 'Notes']
     const rows = data.expenses.map((e) => [
-      `"${e.date}"`,
-      `"${(e.description || '').replace(/"/g, '""')}"`,
-      `"${(e.categoryName || '').replace(/"/g, '""')}"`,
-      `"${(e.paymentMethodName || '').replace(/"/g, '""')}"`,
-      `"${(e.supplierName || '').replace(/"/g, '""')}"`,
+      sanitizeCsvCell(e.date),
+      sanitizeCsvCell(e.description),
+      sanitizeCsvCell(e.categoryName),
+      sanitizeCsvCell(e.paymentMethodName),
+      sanitizeCsvCell(e.supplierName),
       e.amount.toFixed(2),
-      `"${(e.notes || '').replace(/"/g, '""')}"`,
+      sanitizeCsvCell(e.notes || ''),
     ])
 
     const summaryRows = [
