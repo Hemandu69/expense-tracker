@@ -99,41 +99,42 @@ export function resolveDateRange(period: string, anchor = new Date()): { from: s
   const pad = (n: number): string => n.toString().padStart(2, '0')
   const toIso = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
+  // Must mirror frontend/src/utils/constants.ts's DASHBOARD_PERIOD_OPTIONS values exactly
+  // (hyphenated, e.g. 'this-month') — those are the literal strings the dashboard sends as
+  // ?period=. An unrecognized value intentionally falls back to the current month rather
+  // than an unbounded all-time range, so a typo'd/unknown period can never blow up the
+  // day-by-day trend loop below into tens of thousands of iterations.
   switch (period) {
     case 'today':
       return { from: toIso(anchor), to: toIso(anchor) }
-    case 'this_week': {
-      const dayOfWeek = (anchor.getDay() + 6) % 7 // Monday = 0
-      const start = new Date(y, m, d - dayOfWeek)
-      const end = new Date(y, m, d + (6 - dayOfWeek))
+    case '7d': {
+      const start = new Date(y, m, d - 6)
+      return { from: toIso(start), to: toIso(anchor) }
+    }
+    case 'last-month': {
+      const start = new Date(y, m - 1, 1)
+      const end = new Date(y, m, 0)
       return { from: toIso(start), to: toIso(end) }
     }
-    case 'this_month': {
-      const start = new Date(y, m, 1)
-      const end = new Date(y, m + 1, 0)
-      return { from: toIso(start), to: toIso(end) }
-    }
-    case 'this_quarter': {
+    case 'this-quarter': {
       const q = Math.floor(m / 3)
       const start = new Date(y, q * 3, 1)
       const end = new Date(y, (q + 1) * 3, 0)
       return { from: toIso(start), to: toIso(end) }
     }
-    case 'this_year': {
+    case 'this-year':
       return { from: `${y}-01-01`, to: `${y}-12-31` }
+    case 'this-month':
+    default: {
+      const start = new Date(y, m, 1)
+      const end = new Date(y, m + 1, 0)
+      return { from: toIso(start), to: toIso(end) }
     }
-    case 'last_30_days': {
-      const start = new Date(y, m, d - 29)
-      return { from: toIso(start), to: toIso(anchor) }
-    }
-    case 'all_time':
-    default:
-      return { from: '2000-01-01', to: '2099-12-31' }
   }
 }
 
 export const reportService = {
-  async getDashboardSummary(storeId: string, period = 'this_month', anchorDate?: string): Promise<FinancialSummary> {
+  async getDashboardSummary(storeId: string, period = 'this-month', anchorDate?: string): Promise<FinancialSummary> {
     const storeObjectId = new mongoose.Types.ObjectId(storeId)
     const anchor = anchorDate ? new Date(anchorDate) : new Date()
     const { from, to } = resolveDateRange(period, anchor)

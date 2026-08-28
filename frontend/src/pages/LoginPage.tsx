@@ -44,9 +44,6 @@ export function LoginPage() {
           <Button type="submit" loading={login.isPending} className="mt-2 w-full">
             Sign in
           </Button>
-          <p className="text-center text-xs text-text-tertiary">
-            Any email and password works in this preview — there is no live backend yet.
-          </p>
         </form>
 
         <p className="mt-4 text-center text-sm text-text-secondary">

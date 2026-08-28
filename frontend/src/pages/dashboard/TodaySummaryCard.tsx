@@ -1,19 +1,30 @@
+import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useDashboardSummary } from '@/hooks/useDashboard'
 import { useFormatters } from '@/hooks/useFormatters'
 import { cn } from '@/utils/cn'
 import { todayIso } from '@/utils/format'
+import type { DashboardPeriod } from '@/utils/constants'
+
+const SUMMARY_PERIOD_OPTIONS: { value: DashboardPeriod; label: string; heading: string }[] = [
+  { value: 'today', label: 'Today', heading: 'Today' },
+  { value: '7d', label: 'Week', heading: 'Last 7 days' },
+  { value: 'this-month', label: 'Month', heading: 'This month' },
+  { value: 'this-year', label: 'Year', heading: 'This year' },
+]
 
 /**
  * The primary, always-on-top answer for a small-store owner: what came in,
- * what went out, and what's left — for today specifically. Reuses the same
- * `/dashboard/summary` endpoint as the rest of the dashboard (just scoped to
- * period="today"), so there is exactly one place that computes revenue,
+ * what went out, and what's left. Reuses the same `/dashboard/summary`
+ * endpoint as the rest of the dashboard (just re-scoped to whichever period
+ * is selected), so there is exactly one place that computes revenue,
  * expenses and profit/loss: the backend.
  */
 export function TodaySummaryCard() {
-  const { data, isLoading, isError } = useDashboardSummary('today')
+  const [period, setPeriod] = useState<DashboardPeriod>('today')
+  const selected = SUMMARY_PERIOD_OPTIONS.find((o) => o.value === period) ?? SUMMARY_PERIOD_OPTIONS[0]
+  const { data, isLoading, isError } = useDashboardSummary(period)
   const { formatCurrency, formatDate } = useFormatters()
 
   const received = data?.totalRevenue ?? 0
@@ -23,13 +34,31 @@ export function TodaySummaryCard() {
 
   return (
     <Card padding="lg" className="mb-4">
-      <div className="mb-6">
-        <h2 className="text-h2 text-text-primary">Today</h2>
-        <p className="text-sm text-text-secondary">{formatDate(todayIso())}</p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-h2 text-text-primary">{selected.heading}</h2>
+          {period === 'today' && <p className="text-sm text-text-secondary">{formatDate(todayIso())}</p>}
+        </div>
+        <div className="flex shrink-0 gap-1 rounded-md border border-border bg-bg p-1">
+          {SUMMARY_PERIOD_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={option.value === period}
+              onClick={() => setPeriod(option.value)}
+              className={cn(
+                'rounded px-2.5 py-1 text-sm font-medium transition-colors',
+                option.value === period ? 'bg-primary-600 text-white' : 'text-text-secondary hover:text-text-primary',
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {isError ? (
-        <p className="text-sm text-error-700">Couldn&apos;t load today&apos;s totals. Please try again.</p>
+        <p className="text-sm text-error-700">Couldn&apos;t load these totals. Please try again.</p>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4">
           <TodayFigure label="Money Received" value={received} loading={isLoading} formatCurrency={formatCurrency} />

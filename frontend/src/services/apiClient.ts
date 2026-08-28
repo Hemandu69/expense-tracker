@@ -2,13 +2,28 @@ import { useAuthStore } from '@/store/authStore'
 import type { ApiError } from '@/types'
 
 // Strip any trailing slash(es) so a `VITE_API_URL` set with (or without) one always
-// joins cleanly with endpoints below — e.g. both "https://api.example.com/api/v1" and
-// "https://api.example.com/api/v1/" produce the same requests, never a double slash.
+// joins cleanly with endpoints below — e.g. both "https://api.example.com" and
+// "https://api.example.com/" produce the same requests, never a double slash.
 export function normalizeBaseUrl(url: string): string {
   return url.replace(/\/+$/, '')
 }
 
-const BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL || '/api/v1')
+const API_PREFIX = '/api/v1'
+
+// VITE_API_URL is the backend ORIGIN only (e.g. "https://api.example.com"), never
+// including the API namespace — this file is the single place that appends /api/v1,
+// so every service always builds exactly one full path, never a duplicated prefix.
+// A trailing /api/v1 left over from an older env value is tolerated (stripped, then
+// re-appended once) rather than producing "/api/v1/api/v1/...".
+// With no VITE_API_URL set (local dev), this resolves to the relative "/api/v1",
+// which Vite's dev-server proxy forwards to the local backend.
+export function resolveApiBaseUrl(rawUrl: string | undefined): string {
+  const origin = normalizeBaseUrl(rawUrl || '')
+  const withoutPrefix = origin.endsWith(API_PREFIX) ? origin.slice(0, -API_PREFIX.length) : origin
+  return withoutPrefix + API_PREFIX
+}
+
+const BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL)
 
 export class CustomApiError extends Error implements ApiError {
   code?: string
