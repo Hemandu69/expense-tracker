@@ -25,6 +25,16 @@ export const budgetController = {
     }
   },
 
+  async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) throw ApiError.unauthorized()
+      const item = await budgetService.getById(req.user.storeId, req.params.id)
+      sendSuccess(res, item)
+    } catch (error) {
+      next(error)
+    }
+  },
+
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       if (!req.user) throw ApiError.unauthorized()
